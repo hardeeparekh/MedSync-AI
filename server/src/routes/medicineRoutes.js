@@ -8,6 +8,8 @@ import { getAdherenceStats } from '../api/streakController.js';
 import { getDoseCalendar } from '../api/calendarMedicineController.js';
 import { deleteMedication, getMedicine, listMedicines, updateMedication } from '../api/manageMedicineController.js';
 import authMiddleware from '../middlewares/authMiddleware.js';
+import { uploadPrescriptionFile } from '../middlewares/prescriptionUpload.js';
+import { scanPrescriptionFile, confirmPrescription } from '../api/prescriptionController.js';
 
 const router = express.Router();
 
@@ -33,6 +35,12 @@ router.get('/list', listMedicines);
 
 // Dose history day by day (query: from, to as YYYY-MM-DD, optional medId)
 router.get('/calendar', getDoseCalendar);
+
+// Scan a prescription photo or PDF (multipart, "file" field). Answers with
+// medicine drafts for the user to check; nothing is saved.
+router.post('/prescription/scan', uploadPrescriptionFile, scanPrescriptionFile);
+// Save the checked drafts and set their reminders (body: { medicines, doctorName })
+router.post('/prescription/confirm', confirmPrescription);
 
 // Read, edit or delete one medicine. These come last so that the fixed
 // paths above are never read as an id.
