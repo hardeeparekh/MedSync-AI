@@ -1,7 +1,13 @@
+import crypto from 'crypto';
+import NodeCache from 'node-cache';
 import User from '../models/User.js';
 import HealthProfile from '../models/HealthProfile.js';
 import Medication from '../models/medicineModel.js';
 import axios from 'axios';
+import { buildReportPdfBuffer } from '../utils/pdfReportBuilder.js';
+
+const reportCache = new NodeCache({ stdTTL: 900, checkperiod: 120 }); // 15 min TTL
+const FILE_ID_PATTERN = /^[a-f0-9]{48}$/;
 
 const formatAdherenceHistory = async (allMedi, startDate, endDate) => {
     const historyLog = [];
@@ -108,24 +114,32 @@ const generateReport = async (req, res) => {
             adherenceHistory,
         };
 
-        //do the api request to generate the pdf from the generated data
-        const apiUrl = 'https://rest.apitemplate.io/v2/create-pdf';
+        const reportApiKey = (process.env.REPORT_API || '').trim();
+        const hasExternalReportApi = Boolean(reportApiKey) && !/^your_/i.test(reportApiKey);
 
-        const response = await axios.post(apiUrl, JsonPayload, {
-            headers: {
-                'X-API-KEY': process.env.REPORT_API,
-            },
-            params:{
-                template_id: process.env.REPORT_TEMPLATE_ID,
-                export_type: 'json',
+        let downloadUrl;
+        if (hasExternalReportApi) {
+            const apiUrl = 'https://rest.apitemplate.io/v2/create-pdf';
+            const response = await axios.post(apiUrl, JsonPayload, {
+                headers: {
+                    'X-API-KEY': reportApiKey,
+                },
+                params: {
+                    template_id: process.env.REPORT_TEMPLATE_ID,
+                    export_type: 'json',
+                }
+            });
+
+            downloadUrl = response.data.download_url;
+            if (!downloadUrl) {
+                console.error("PDF generation succeeded but no download_url was returned.", response.data);
+                throw new Error("Failed to retrieve PDF download link.");
             }
-        });
-
-        const downloadUrl = response.data.download_url;
-
-        if(!downloadUrl){
-            console.error("PDF generation succeeded but no download_url was returned.", response.data);
-            throw new Error("Failed to retrieve PDF download link.");
+        } else {
+            const pdfBuffer = buildReportPdfBuffer(JsonPayload);
+            const fileId = crypto.randomBytes(24).toString('hex');
+            reportCache.set(fileId, pdfBuffer);
+            downloadUrl = `${req.protocol}://${req.get('host')}/api/report/download/${fileId}`;
         }
 
         res.status(200).json({
@@ -139,5 +153,22 @@ const generateReport = async (req, res) => {
         res.status(500).json({ success: false, message: "Server error while generating report" });
     }
 }
+
+export const downloadGeneratedReport = (req, res) => {
+    const { fileId } = req.params;
+    if (!FILE_ID_PATTERN.test(String(fileId || ''))) {
+        return res.status(400).json({ success: false, message: "Invalid report ID" });
+    }
+
+    const pdfBuffer = reportCache.get(fileId);
+    if (!pdfBuffer) {
+        return res.status(404).json({ success: false, message: "Report expired or not found" });
+    }
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename="medremind-report.pdf"');
+    res.setHeader('Content-Length', pdfBuffer.length);
+    return res.send(pdfBuffer);
+};
 
 export default generateReport;

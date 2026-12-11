@@ -1,10 +1,13 @@
 import express from 'express';
-import generateReport from '../api/reportController.js';
+import generateReport, { downloadGeneratedReport } from '../api/reportController.js';
 import { generateAnalysis, pdfQ, translateReportAnalysis, getReportReadability } from '../utils/reportAnalysis.js';
 import authMiddleware from '../middlewares/authMiddleware.js';
 import { uploadReportFile } from '../middlewares/reportUpload.js';
 
 const router = express.Router();
+
+// Tokenized PDF download (192-bit random ID, 15-min TTL) for <a href={downloadUrl}>
+router.get('/download/:fileId', downloadGeneratedReport);
 
 // Reports hold health information: every route needs a login token and
 // works only on the signed-in user's own data.
