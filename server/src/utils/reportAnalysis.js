@@ -70,7 +70,9 @@ ${extractedText}
     let translatedAnalysis = null;
 
     if (targetLanguage && targetLanguage !== originalLanguage) {
-      translatedAnalysis = await translationService.translateText(analysisText, targetLanguage, "medical");
+      // translateText resolves to { success, translatedText, ... }: keep only the text, and only when it worked
+      const translation = await translationService.translateText(analysisText, targetLanguage, "medical");
+      translatedAnalysis = translation.success ? translation.translatedText : null;
     }
 
     // Readability score for the original analysis
@@ -187,7 +189,12 @@ export const translateReportAnalysis = async (req, res) => {
       }
     }
 
-    const translatedText = await translationService.translateText(report.analysis, targetLang, "medical");
+    // translateText resolves to { success, translatedText, ... }; a failed one returns the English text, which must not be saved as the translation
+    const translation = await translationService.translateText(report.analysis, targetLang, "medical");
+    if (!translation.success) {
+      return res.status(502).json({ error: "Could not translate the report right now. Please try again." });
+    }
+    const translatedText = translation.translatedText;
 
     // Persist translation
     if (report.translatedAnalysis && report.translatedAnalysis.set) {
