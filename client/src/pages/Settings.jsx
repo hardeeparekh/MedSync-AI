@@ -257,39 +257,39 @@ export default function Settings() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-orange-500 border-t-transparent"></div>
+      <div className="flex items-center justify-center min-h-screen bg-slate-50">
+        <div className="animate-spin rounded-full h-12 w-12 border-4 border-teal-600 border-t-transparent"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white">
-      <div className="max-w-2xl mx-auto p-6 space-y-6">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div className="max-w-2xl mx-auto px-6 py-10 space-y-6">
         
         {/* Header */}
         <header className="flex items-center space-x-4">
           <button 
             onClick={() => navigate("/dashboard")}
-            className="p-3 hover:bg-slate-800/50 rounded-xl transition-all group"
+            className="p-2.5 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl shadow-sm transition-colors group"
           >
-            <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
+            <ArrowLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
           </button>
           <div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-orange-400 to-rose-400 bg-clip-text text-transparent">
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
               Settings
             </h1>
-            <p className="text-slate-400">Customize your MedSync experience</p>
-            <p className="text-slate-400">Customize your MedRemind experience</p>
+            <p className="text-slate-500">Customize your MedSync experience</p>
+            <p className="text-slate-500">Customize your MedRemind experience</p>
           </div>
         </header>
 
         {/* Message Alert */}
         {message && (
-          <div className={`px-4 py-3 rounded-lg flex items-center gap-2 ${
+          <div className={`px-4 py-3 rounded-xl flex items-center gap-2 text-sm font-medium ${
             message.includes('✅') 
-              ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400' 
-              : 'bg-red-500/10 border border-red-500/30 text-red-400'
+              ? 'bg-emerald-50 border border-emerald-200 text-emerald-700' 
+              : 'bg-red-50 border border-red-200 text-red-700'
           }`}>
             {message.includes('✅') ? (
               <Check className="w-5 h-5" />
@@ -301,27 +301,27 @@ export default function Settings() {
         )}
 
         {/* Settings Card */}
-        <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-8 border border-slate-800 space-y-8">
+        <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm space-y-8">
           
           {/* Language Preferences Section */}
           <div>
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 bg-gradient-to-br from-cyan-500/20 to-blue-500/20 rounded-lg flex items-center justify-center">
-                <Globe className="w-6 h-6 text-cyan-400" />
+              <div className="w-10 h-10 bg-sky-50 rounded-xl flex items-center justify-center">
+                <Globe className="w-5 h-5 text-sky-600" />
               </div>
-              <h2 className="text-xl font-bold">Language Preferences</h2>
+              <h2 className="text-lg font-semibold text-slate-900">Language Preferences</h2>
             </div>
 
             <div className="space-y-4">
               {/* Preferred Language */}
               <div>
-                <label className="block text-purple-200 font-semibold mb-2">
+                <label className="block text-sm font-medium text-slate-700 mb-2">
                   Preferred Language
                 </label>
                 <select
                   value={settings.preferredLanguage}
                   onChange={(e) => handleSettingChange('preferredLanguage', e.target.value)}
-                  className="w-full px-4 py-3 bg-gray-700 bg-opacity-50 border border-cyan-500 border-opacity-30 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-cyan-500 transition"
+                  className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition"
                 >
                   {supportedLanguages.map(lang => (
                     <option key={lang.code} value={lang.code}>
@@ -329,29 +329,29 @@ export default function Settings() {
                     </option>
                   ))}
                 </select>
-                <p className="text-slate-400 text-sm mt-2">
+                <p className="text-slate-500 text-sm mt-2">
                   Display medication instructions and reports in this language
                 </p>
               </div>
 
               {/* Auto-Translate Toggle */}
-              <div className="flex items-center justify-between p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+              <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200">
                 <div className="flex items-center gap-3">
-                  <Volume2 className="w-5 h-5 text-cyan-400" />
+                  <Volume2 className="w-5 h-5 text-sky-600" />
                   <div>
-                    <p className="font-semibold">Auto-translate all content</p>
-                    <p className="text-slate-400 text-sm">Automatically translate AI responses and analysis</p>
+                    <p className="font-medium text-slate-900">Auto-translate all content</p>
+                    <p className="text-slate-500 text-sm">Automatically translate AI responses and analysis</p>
                   </div>
                 </div>
                 <button
                   onClick={() => handleSettingChange('autoTranslateAll', !settings.autoTranslateAll)}
                   className={`relative w-14 h-8 rounded-full transition-colors ${
                     settings.autoTranslateAll 
-                      ? 'bg-gradient-to-r from-cyan-500 to-blue-500' 
-                      : 'bg-slate-700'
+                      ? 'bg-teal-600' 
+                      : 'bg-slate-300'
                   }`}
                 >
-                  <div className={`absolute top-1 w-6 h-6 bg-white rounded-full transition-transform ${
+                  <div className={`absolute top-1 left-0 w-6 h-6 bg-white rounded-full shadow-sm transition-transform ${
                     settings.autoTranslateAll ? 'translate-x-7' : 'translate-x-1'
                   }`} />
                 </button>
@@ -360,33 +360,33 @@ export default function Settings() {
           </div>
 
           {/* Readability Preferences Section */}
-          <div className="pt-6 border-t border-slate-700">
+          <div className="pt-6 border-t border-slate-200">
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 bg-gradient-to-br from-green-500/20 to-emerald-500/20 rounded-lg flex items-center justify-center">
-                <Eye className="w-6 h-6 text-green-400" />
+              <div className="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center">
+                <Eye className="w-5 h-5 text-emerald-600" />
               </div>
-              <h2 className="text-xl font-bold">Readability Settings</h2>
+              <h2 className="text-lg font-semibold text-slate-900">Readability Settings</h2>
             </div>
 
             <div className="space-y-4">
               {/* Show Readability Scores Toggle */}
-              <div className="flex items-center justify-between p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+              <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200">
                 <div className="flex items-center gap-3">
-                  <Eye className="w-5 h-5 text-green-400" />
+                  <Eye className="w-5 h-5 text-emerald-600" />
                   <div>
-                    <p className="font-semibold">Show readability scores</p>
-                    <p className="text-slate-400 text-sm">Display reading level badges on reports and analysis</p>
+                    <p className="font-medium text-slate-900">Show readability scores</p>
+                    <p className="text-slate-500 text-sm">Display reading level badges on reports and analysis</p>
                   </div>
                 </div>
                 <button
                   onClick={() => handleSettingChange('showReadabilityScores', !settings.showReadabilityScores)}
                   className={`relative w-14 h-8 rounded-full transition-colors ${
                     settings.showReadabilityScores
-                      ? 'bg-gradient-to-r from-green-500 to-emerald-500'
-                      : 'bg-slate-700'
+                      ? 'bg-teal-600'
+                      : 'bg-slate-300'
                   }`}
                 >
-                  <div className={`absolute top-1 w-6 h-6 bg-white rounded-full transition-transform ${
+                  <div className={`absolute top-1 left-0 w-6 h-6 bg-white rounded-full shadow-sm transition-transform ${
                     settings.showReadabilityScores ? 'translate-x-7' : 'translate-x-1'
                   }`} />
                 </button>
@@ -394,14 +394,14 @@ export default function Settings() {
 
               {/* Target Reading Level */}
               <div>
-                <label className="block text-purple-200 font-semibold mb-2">
+                <label className="block text-sm font-medium text-slate-700 mb-2">
                   Target Reading Level
                 </label>
                 <select
                   value={settings.targetReadingLevel}
                   onChange={(e) => handleSettingChange('targetReadingLevel', e.target.value)}
                   disabled={!settings.showReadabilityScores}
-                  className="w-full px-4 py-3 bg-gray-700 bg-opacity-50 border border-green-500 border-opacity-30 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-slate-50"
                 >
                   {READING_LEVELS.map(level => (
                     <option key={level.value} value={level.value}>
@@ -409,7 +409,7 @@ export default function Settings() {
                     </option>
                   ))}
                 </select>
-                <p className="text-slate-400 text-sm mt-2">
+                <p className="text-slate-500 text-sm mt-2">
                   Adjust medical content complexity to match your comfort level
                 </p>
               </div>
@@ -417,10 +417,10 @@ export default function Settings() {
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-6 border-t border-slate-700 flex gap-3">
+          <div className="pt-6 border-t border-slate-200 flex gap-3">
             <button
               onClick={handleResetDefaults}
-              className="flex-1 px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-lg transition-all flex items-center justify-center gap-2"
+              className="flex-1 px-6 py-3 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium rounded-xl shadow-sm transition-colors flex items-center justify-center gap-2"
             >
               <RotateCcw className="w-5 h-5" />
               Reset to Defaults
@@ -428,10 +428,10 @@ export default function Settings() {
             <button
               onClick={handleSaveSettings}
               disabled={!hasChanges || saving}
-              className={`flex-1 px-6 py-3 font-semibold rounded-lg transition-all flex items-center justify-center gap-2 ${
+              className={`flex-1 px-6 py-3 font-medium rounded-xl transition-colors flex items-center justify-center gap-2 ${
                 hasChanges && !saving
-                  ? 'bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white'
-                  : 'bg-slate-700 text-slate-400 cursor-not-allowed'
+                  ? 'bg-teal-600 hover:bg-teal-700 text-white shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40'
+                  : 'bg-slate-100 text-slate-400 cursor-not-allowed'
               }`}
             >
               {saving ? (
@@ -450,22 +450,22 @@ export default function Settings() {
 
           {/* Unsaved Changes Warning */}
           {hasChanges && (
-            <div className="p-4 bg-orange-500/10 border border-orange-500/30 rounded-lg flex items-center gap-2 text-orange-400">
-              <AlertCircle className="w-5 h-5" />
+            <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex items-center gap-2 text-amber-700 text-sm font-medium">
+              <AlertCircle className="w-5 h-5 text-amber-600" />
               <span>You have unsaved changes</span>
             </div>
           )}
         </div>
 
         {/* Caregiver Card */}
-        <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-8 border border-slate-800 space-y-6">
+        <div className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm space-y-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-rose-500/20 to-pink-500/20 rounded-lg flex items-center justify-center">
-              <Heart className="w-6 h-6 text-rose-400" />
+            <div className="w-10 h-10 bg-rose-50 rounded-xl flex items-center justify-center">
+              <Heart className="w-5 h-5 text-rose-600" />
             </div>
             <div>
-              <h2 className="text-xl font-bold">Caregiver</h2>
-              <p className="text-slate-400 text-sm">
+              <h2 className="text-lg font-semibold text-slate-900">Caregiver</h2>
+              <p className="text-slate-500 text-sm">
                 A family member or caretaker who gets an email summary of the doses you took, skipped and missed.
               </p>
             </div>
@@ -473,7 +473,7 @@ export default function Settings() {
 
           <div className="space-y-4">
             <div>
-              <label htmlFor="caregiverName" className="block text-purple-200 font-semibold mb-2">
+              <label htmlFor="caregiverName" className="block text-sm font-medium text-slate-700 mb-2">
                 Caregiver Name
               </label>
               <input
@@ -483,12 +483,12 @@ export default function Settings() {
                 value={caregiver.name}
                 onChange={(e) => setCaregiver(prev => ({ ...prev, name: e.target.value }))}
                 placeholder="e.g., Jane Doe"
-                className="w-full px-4 py-3 bg-gray-700 bg-opacity-50 border border-rose-500 border-opacity-30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500 transition"
+                className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition"
               />
             </div>
 
             <div>
-              <label htmlFor="caregiverEmail" className="block text-purple-200 font-semibold mb-2">
+              <label htmlFor="caregiverEmail" className="block text-sm font-medium text-slate-700 mb-2">
                 Caregiver Email
               </label>
               <input
@@ -498,18 +498,18 @@ export default function Settings() {
                 value={caregiver.email}
                 onChange={(e) => setCaregiver(prev => ({ ...prev, email: e.target.value }))}
                 placeholder="e.g., jane@example.com"
-                className="w-full px-4 py-3 bg-gray-700 bg-opacity-50 border border-rose-500 border-opacity-30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-rose-500 transition"
+                className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition"
               />
-              <p className="text-slate-400 text-sm mt-2">
+              <p className="text-slate-500 text-sm mt-2">
                 Clear the email and save to remove your caregiver.
               </p>
             </div>
 
             {/* Consent toggle */}
-            <div className="flex items-center justify-between gap-4 p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+            <div className="flex items-center justify-between gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
               <div>
-                <p className="font-semibold">Share my medication summary</p>
-                <p className="text-slate-400 text-sm">
+                <p className="font-medium text-slate-900">Share my medication summary</p>
+                <p className="text-slate-500 text-sm">
                   I agree that MedRemind emails this person a summary of my medicines and doses.
                   Turn this off at any time to stop the emails.
                 </p>
@@ -522,26 +522,26 @@ export default function Settings() {
                 onClick={() => setCaregiver(prev => ({ ...prev, consent: !prev.consent }))}
                 className={`relative flex-shrink-0 w-14 h-8 rounded-full transition-colors ${
                   caregiver.consent
-                    ? 'bg-gradient-to-r from-rose-500 to-pink-500'
-                    : 'bg-slate-700'
+                    ? 'bg-teal-600'
+                    : 'bg-slate-300'
                 }`}
               >
-                <div className={`absolute top-1 w-6 h-6 bg-white rounded-full transition-transform ${
+                <div className={`absolute top-1 left-0 w-6 h-6 bg-white rounded-full shadow-sm transition-transform ${
                   caregiver.consent ? 'translate-x-7' : 'translate-x-1'
                 }`} />
               </button>
             </div>
 
-            <p className="text-slate-400 text-sm">
+            <p className="text-slate-500 text-sm">
               How often a summary is sent is set for each medicine when you add it (7 days unless you change it).
             </p>
           </div>
 
           {caregiverMessage && (
-            <div className={`px-4 py-3 rounded-lg flex items-center gap-2 ${
+            <div className={`px-4 py-3 rounded-xl flex items-center gap-2 ${
               caregiverMessage.includes('✅')
-                ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-400'
-                : 'bg-red-500/10 border border-red-500/30 text-red-400'
+                ? 'bg-emerald-50 border border-emerald-200 text-emerald-700'
+                : 'bg-red-50 border border-red-200 text-red-700'
             }`}>
               {caregiverMessage.includes('✅') ? (
                 <Check className="w-5 h-5 flex-shrink-0" />
@@ -555,12 +555,12 @@ export default function Settings() {
           {/* Has the caregiver confirmed their address? */}
           {savedCaregiver.email && savedCaregiver.consent && (
             caregiverStatus.verified ? (
-              <p className="text-emerald-400 text-sm flex items-center gap-2">
+              <p className="text-emerald-700 text-sm flex items-center gap-2">
                 <Check className="w-4 h-4 flex-shrink-0" />
                 {savedCaregiver.email} confirmed their address. Summaries are sent to them.
               </p>
             ) : (
-              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-sm">
                 <span>
                   Waiting for {savedCaregiver.email} to confirm their address. No summary is sent until they do.
                 </span>
@@ -568,7 +568,7 @@ export default function Settings() {
                   type="button"
                   onClick={handleResendConfirmation}
                   disabled={resending}
-                  className="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 hover:bg-amber-500/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-3 py-1 rounded-lg bg-white border border-amber-300 text-amber-700 hover:bg-amber-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {resending ? 'Sending...' : 'Send the email again'}
                 </button>
@@ -579,10 +579,10 @@ export default function Settings() {
           <button
             onClick={handleSaveCaregiver}
             disabled={!caregiverChanged || caregiverSaving}
-            className={`w-full px-6 py-3 font-semibold rounded-lg transition-all flex items-center justify-center gap-2 ${
+            className={`w-full px-6 py-3 font-medium rounded-xl transition-colors flex items-center justify-center gap-2 ${
               caregiverChanged && !caregiverSaving
-                ? 'bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white'
-                : 'bg-slate-700 text-slate-400 cursor-not-allowed'
+                ? 'bg-teal-600 hover:bg-teal-700 text-white shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40'
+                : 'bg-slate-100 text-slate-400 cursor-not-allowed'
             }`}
           >
             <Save className="w-5 h-5" />
@@ -591,12 +591,12 @@ export default function Settings() {
         </div>
 
         {/* Info Card */}
-        <div className="bg-gradient-to-br from-blue-500/10 to-cyan-500/10 backdrop-blur-xl rounded-2xl p-6 border border-cyan-500/30">
+        <div className="bg-sky-50 rounded-2xl p-6 border border-sky-200">
           <div className="flex gap-4">
-            <SettingsIcon className="w-6 h-6 text-cyan-400 flex-shrink-0 mt-1" />
+            <SettingsIcon className="w-6 h-6 text-sky-600 flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-semibold mb-2">About Your Settings</h3>
-              <ul className="text-sm text-slate-300 space-y-1">
+              <h3 className="font-semibold text-slate-900 mb-2">About Your Settings</h3>
+              <ul className="text-sm text-slate-600 space-y-1">
                 <li>• <strong>Preferred Language:</strong> Used for medication instructions and report generation</li>
                 <li>• <strong>Auto-translate:</strong> Automatically translates AI responses and analysis results</li>
                 <li>• <strong>Readability Scores:</strong> Shows text complexity indicators on medical content</li>

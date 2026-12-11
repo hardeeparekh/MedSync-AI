@@ -14,7 +14,7 @@ const Loader = ({
   };
 
   const colorClasses = {
-    orange: 'border-orange-500',
+    orange: 'border-teal-600',
     blue: 'border-blue-500',
     purple: 'border-purple-500',
     white: 'border-white',
@@ -36,7 +36,7 @@ const Loader = ({
 
   if (fullScreen) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm">
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/80">
         {spinner}
       </div>
     );

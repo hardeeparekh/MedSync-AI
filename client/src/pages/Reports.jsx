@@ -53,13 +53,13 @@ const Reports = () => {
   };
 
   return (
-    <div className="min-h-screen p-8 bg-slate-950 text-gray-100">
-      <h2 className="text-3xl font-extrabold text-center text-orange-400 mb-8">
+    <div className="min-h-screen p-8 bg-slate-50 text-slate-900">
+      <h2 className="text-3xl font-semibold tracking-tight text-center text-slate-900 mb-8">
         📝 Generate Medication Report
       </h2>
 
-      <div className="max-w-md mx-auto bg-slate-900 p-6 rounded-3xl shadow-xl border border-slate-800">
-        <label className="block mb-2 text-slate-200 font-medium">
+      <div className="max-w-md mx-auto bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <label className="block mb-2 text-sm font-medium text-slate-700">
           Select period (days):
         </label>
         <input
@@ -67,18 +67,18 @@ const Reports = () => {
           min={1}
           value={period}
           onChange={(e) => setPeriod(e.target.value)}
-          className="w-full p-2 rounded-md bg-slate-800 border border-slate-700 text-gray-100 mb-4"
+          className="w-full px-3 py-2 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 mb-4"
         />
 
-        <label className="block mb-2 text-slate-200 font-medium">
+        <label className="block mb-2 text-sm font-medium text-slate-700">
           Report language:
         </label>
         <div className="flex items-center gap-2 mb-4">
-          <Globe size={18} className="text-orange-400" />
+          <Globe size={18} className="text-teal-600" />
           <select
             value={selectedLanguage}
             onChange={(e) => setSelectedLanguage(e.target.value)}
-            className="flex-1 p-2 rounded-md bg-slate-800 border border-slate-700 text-gray-100"
+            className="flex-1 px-3 py-2 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
           >
             {supportedLanguages.map((lang) => (
               <option key={lang.code} value={lang.code}>
@@ -90,7 +90,7 @@ const Reports = () => {
 
         <button
           onClick={handleGenerateReport}
-          className="w-full bg-orange-400 hover:bg-orange-500 text-slate-900 font-bold py-2 px-4 rounded-md transition"
+          className="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-2.5 px-4 rounded-xl shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 disabled:opacity-50"
           disabled={loading}
         >
           {loading ? "Generating..." : "Generate Report"}
@@ -101,14 +101,14 @@ const Reports = () => {
             href={downloadUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-block w-full text-center bg-green-500 hover:bg-green-600 text-white font-semibold py-2 px-4 rounded-md transition"
+            className="mt-4 inline-block w-full text-center bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 font-medium py-2.5 px-4 rounded-xl transition-colors"
           >
             Download PDF
           </a>
         )}
 
         {error && (
-          <p className="mt-4 text-red-400 font-medium text-center">{error}</p>
+          <p className="mt-4 px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium text-center">{error}</p>
         )}
       </div>
     </div>

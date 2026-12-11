@@ -133,84 +133,59 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white overflow-x-hidden relative scroll-smooth">
-      {/* Animated gradient orbs */}
-      <div 
-        className="absolute w-96 h-96 bg-gradient-to-br from-orange-500/20 to-rose-500/20 rounded-full blur-3xl"
-        style={{
-          top: '10%',
-          left: '5%',
-          transform: `translate(${mousePosition.x * 0.02}px, ${mousePosition.y * 0.02}px)`
-        }}
-      />
-      <div 
-        className="absolute w-96 h-96 bg-gradient-to-br from-cyan-500/20 to-blue-500/20 rounded-full blur-3xl"
-        style={{
-          bottom: '10%',
-          right: '5%',
-          transform: `translate(${-mousePosition.x * 0.02}px, ${-mousePosition.y * 0.02}px)`
-        }}
-      />
-      <div 
-        className="absolute w-96 h-96 bg-gradient-to-br from-amber-500/20 to-yellow-500/20 rounded-full blur-3xl"
-        style={{
-          top: '50%',
-          left: '50%',
-          transform: `translate(${mousePosition.x * 0.01}px, ${mousePosition.y * 0.01}px)`
-        }}
-      />
+    <div className="min-h-screen bg-slate-50 text-slate-900 overflow-x-hidden relative scroll-smooth">
 
       {/* Header */}
-      <nav className="relative z-10 px-6 py-6 flex justify-between items-center backdrop-blur-sm">
+      <nav className="sticky top-0 z-20 px-6 py-4 flex justify-between items-center bg-white/90 border-b border-slate-200">
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-rose-500 rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/50">
+          <div className="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm">
             <Pill className="w-6 h-6" />
           </div>
-          <span className="text-2xl font-bold bg-gradient-to-r from-orange-400 to-rose-400 bg-clip-text text-transparent">
+          <span className="text-lg font-semibold text-slate-900">
             MedRemind
           </span>
         </div>
         <div className="hidden md:flex items-center space-x-8">
-          <a href="#features" className="text-slate-300 hover:text-white transition-colors">Features</a>
-          <a href="#about" className="text-slate-300 hover:text-white transition-colors">About</a>
-          <a href="#contact" className="text-slate-300 hover:text-white transition-colors">Contact</a>
+          <a href="#features" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">Features</a>
+          <a href="#about" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">About</a>
+          <a href="#contact" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors">Contact</a>
         </div>
       </nav>
 
       {/* Main Content */}
-      <div className="relative z-10 max-w-7xl mx-auto px-6 py-12 grid lg:grid-cols-2 gap-12 items-center">
+      <div className="relative z-10 max-w-7xl mx-auto px-6 py-16 grid lg:grid-cols-2 gap-12 items-center">
         
         {/* Left Side - Hero Content */}
         <div className="space-y-8">
-          <div className="inline-flex items-center space-x-2 bg-slate-800/50 backdrop-blur-sm px-4 py-2 rounded-full border border-slate-700">
-            <Sparkles className="w-4 h-4 text-yellow-400" />
-            <span className="text-sm text-slate-300">MedRemind 2026</span>
+          <div className="inline-flex items-center space-x-2 bg-teal-50 px-4 py-2 rounded-full border border-teal-200">
+            <Sparkles className="w-4 h-4 text-teal-600" />
+            <span className="text-sm font-medium text-teal-700">MedRemind 2026</span>
           </div>
 
-          <h1 className="text-6xl md:text-7xl font-bold leading-tight">
+          <h1 className="text-5xl md:text-6xl font-semibold tracking-tight leading-tight text-slate-900">
             Your Health,
             <br />
-            <span className="bg-gradient-to-r from-orange-400 via-rose-400 to-pink-400 bg-clip-text text-transparent">
+            <span className="text-teal-600">
               Simplified
             </span>
           </h1>
 
-          <p className="text-xl text-slate-400 leading-relaxed">
+          <p className="text-lg text-slate-600 leading-relaxed">
             Never miss a dose again. MedRemind combines intelligent medication tracking with AI-powered health assistance to keep you on track.
           </p>
 
           {/* Feature Pills */}
           <div className="flex flex-wrap gap-3">
-            <div className="flex items-center space-x-2 bg-slate-800/50 backdrop-blur-sm px-4 py-2 rounded-full border border-slate-700">
-              <Clock className="w-4 h-4 text-orange-400" />
+            <div className="flex items-center space-x-2 bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm text-slate-700">
+              <Clock className="w-4 h-4 text-teal-600" />
               <span className="text-sm">Smart Reminders</span>
             </div>
-            <div className="flex items-center space-x-2 bg-slate-800/50 backdrop-blur-sm px-4 py-2 rounded-full border border-slate-700">
-              <TrendingUp className="w-4 h-4 text-cyan-400" />
+            <div className="flex items-center space-x-2 bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm text-slate-700">
+              <TrendingUp className="w-4 h-4 text-sky-600" />
               <span className="text-sm">Track Progress</span>
             </div>
-            <div className="flex items-center space-x-2 bg-slate-800/50 backdrop-blur-sm px-4 py-2 rounded-full border border-slate-700">
-              <Zap className="w-4 h-4 text-yellow-400" />
+            <div className="flex items-center space-x-2 bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm text-slate-700">
+              <Zap className="w-4 h-4 text-amber-600" />
               <span className="text-sm">AI Assistant</span>
             </div>
           </div>
@@ -218,9 +193,9 @@ export default function LandingPage() {
 
         {/* Right Side - Auth Card */}
         <div className="lg:justify-self-end w-full max-w-md">
-          <div className="bg-slate-900/50 backdrop-blur-xl rounded-3xl border border-slate-800 shadow-2xl overflow-hidden">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             {/* Tabs */}
-            <div className="flex border-b border-slate-800">
+            <div className="flex border-b border-slate-200 bg-slate-50">
               <button
                 onClick={() => {
                   setIsLogin(true);
@@ -228,8 +203,8 @@ export default function LandingPage() {
                 }}
                 className={`flex-1 px-6 py-4 text-sm font-medium transition-all ${
                   isLogin
-                    ? 'bg-gradient-to-br from-slate-800 to-slate-900 text-white'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-white text-teal-700 border-b-2 border-teal-600'
+                    : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 Log In
@@ -241,8 +216,8 @@ export default function LandingPage() {
                 }}
                 className={`flex-1 px-6 py-4 text-sm font-medium transition-all ${
                   !isLogin
-                    ? 'bg-gradient-to-br from-slate-800 to-slate-900 text-white'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-white text-teal-700 border-b-2 border-teal-600'
+                    : 'text-slate-500 hover:text-slate-900'
                 }`}
               >
                 Sign Up
@@ -253,7 +228,7 @@ export default function LandingPage() {
             <form onSubmit={isLogin ? handleLoginSubmit : handleSignupSubmit} className="p-8 space-y-6">
               {!isLogin && (
                 <div>
-                  <label className="block text-sm font-medium text-slate-300 mb-2">Full Name</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Full Name</label>
                   <input
                     type="text"
                     name="name"
@@ -261,13 +236,13 @@ export default function LandingPage() {
                     onChange={handleChange}
                     placeholder="John Doe"
                     required
-                    className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-all text-white"
+                    className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">Email</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
                 <input
                   type="email"
                   name="email"
@@ -275,12 +250,12 @@ export default function LandingPage() {
                   onChange={handleChange}
                   placeholder="you@example.com"
                   required
-                  className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-all text-white"
+                  className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">Password</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
                 <input
                   type="password"
                   name="password"
@@ -288,20 +263,20 @@ export default function LandingPage() {
                   onChange={handleChange}
                   placeholder="••••••••"
                   required
-                  className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-all text-white"
+                  className="w-full px-4 py-3 bg-white border border-slate-300 rounded-xl text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
                 />
               </div>
 
               {/* Caregiver (optional), the same fields as on the Sign Up page */}
               {!isLogin && (
-                <fieldset className="space-y-4 p-4 bg-slate-800/30 border border-slate-700 rounded-xl">
-                  <legend className="px-2 text-sm font-medium text-slate-300">Caregiver (optional)</legend>
-                  <p className="text-xs text-slate-400">
+                <fieldset className="space-y-4 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+                  <legend className="px-2 text-sm font-semibold text-slate-900">Caregiver (optional)</legend>
+                  <p className="text-xs text-slate-500">
                     A family member or friend who gets an email summary of the doses you took, skipped and missed.
                     They first get one email asking them to confirm their address.
                   </p>
                   <div>
-                    <label htmlFor="landingCaregiverName" className="block text-sm font-medium text-slate-300 mb-2">Caregiver Name</label>
+                    <label htmlFor="landingCaregiverName" className="block text-sm font-medium text-slate-700 mb-1.5">Caregiver Name</label>
                     <input
                       id="landingCaregiverName"
                       type="text"
@@ -309,11 +284,11 @@ export default function LandingPage() {
                       value={form.caregiverName}
                       onChange={handleChange}
                       maxLength={100}
-                      className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-all text-white"
+                      className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
                     />
                   </div>
                   <div>
-                    <label htmlFor="landingCaregiverEmail" className="block text-sm font-medium text-slate-300 mb-2">Caregiver Email</label>
+                    <label htmlFor="landingCaregiverEmail" className="block text-sm font-medium text-slate-700 mb-1.5">Caregiver Email</label>
                     <input
                       id="landingCaregiverEmail"
                       type="email"
@@ -321,16 +296,16 @@ export default function LandingPage() {
                       value={form.caregiverEmail}
                       onChange={handleChange}
                       placeholder="caregiver@example.com"
-                      className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-all text-white"
+                      className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
                     />
                   </div>
-                  <label className="flex items-start space-x-3 text-sm text-slate-300">
+                  <label className="flex items-start space-x-3 text-sm text-slate-600">
                     <input
                       type="checkbox"
                       name="caregiverConsent"
                       checked={form.caregiverConsent}
                       onChange={handleChange}
-                      className="mt-1 w-4 h-4 rounded border-slate-700 text-orange-500 focus:ring-orange-500/50"
+                      className="mt-1 w-4 h-4 rounded border-slate-300 accent-teal-600 focus:ring-teal-500/40"
                     />
                     <span>I agree to share my medication summary with this caregiver. I can stop it any time under Settings.</span>
                   </label>
@@ -340,10 +315,10 @@ export default function LandingPage() {
               {isLogin && (
                 <div className="flex items-center justify-between text-sm">
                   <label className="flex items-center space-x-2">
-                    <input type="checkbox" className="w-4 h-4 rounded border-slate-700 text-orange-500 focus:ring-orange-500/50" />
-                    <span className="text-slate-400">Remember me</span>
+                    <input type="checkbox" className="w-4 h-4 rounded border-slate-300 accent-teal-600 focus:ring-teal-500/40" />
+                    <span className="text-slate-600">Remember me</span>
                   </label>
-                  <a href="#" className="text-orange-400 hover:text-orange-300 transition-colors">
+                  <a href="#" className="font-medium text-teal-700 hover:text-teal-800 transition-colors">
                     Forgot password?
                   </a>
                 </div>
@@ -351,7 +326,7 @@ export default function LandingPage() {
 
               <button 
                 type="submit"
-                className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-medium py-3 rounded-xl transition-all shadow-lg shadow-orange-500/50 hover:shadow-xl hover:shadow-orange-500/60 flex items-center justify-center space-x-2 group"
+                className="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-3 rounded-xl shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 disabled:opacity-50 flex items-center justify-center space-x-2 group"
               >
                 <span>{isLogin ? 'Log In' : 'Create Account'}</span>
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -359,10 +334,10 @@ export default function LandingPage() {
 
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-slate-800"></div>
+                  <div className="w-full border-t border-slate-200"></div>
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-4 bg-slate-900 text-slate-400">Or continue with</span>
+                  <span className="px-4 bg-white text-slate-500">Or continue with</span>
                 </div>
               </div>
 
@@ -370,7 +345,7 @@ export default function LandingPage() {
                 <GoogleLogin
                   onSuccess={handleGoogleSuccess}
                   onError={() => alert("Google Login Failed")}
-                  theme="filled_blue"
+                  theme="outline"
                   shape="pill"
                   text={isLogin ? "signin_with" : "signup_with"}
                   width="350"
@@ -380,7 +355,7 @@ export default function LandingPage() {
           </div>
 
           {/* Trust Badges */}
-          <div className="mt-6 flex items-center justify-center space-x-6 text-slate-400 text-sm">
+          <div className="mt-6 flex items-center justify-center space-x-6 text-slate-500 text-sm">
             <div className="flex items-center space-x-2">
               <Shield className="w-4 h-4" />
               <span>Secure</span>
@@ -394,47 +369,47 @@ export default function LandingPage() {
       </div>
 
       {/* Features Section */}
-      <section id="features" className="relative z-10 max-w-7xl mx-auto px-6 py-20 border-t border-slate-800/80">
+      <section id="features" className="relative z-10 max-w-7xl mx-auto px-6 py-20 border-t border-slate-200">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center space-x-2 bg-slate-800/50 backdrop-blur-sm px-4 py-2 rounded-full border border-slate-700 mb-4">
-            <Zap className="w-4 h-4 text-orange-400" />
-            <span className="text-sm text-slate-300">Intelligent Healthcare</span>
+          <div className="inline-flex items-center space-x-2 bg-teal-50 px-4 py-2 rounded-full border border-teal-200 mb-4">
+            <Zap className="w-4 h-4 text-teal-600" />
+            <span className="text-sm font-medium text-teal-700">Intelligent Healthcare</span>
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
+          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-slate-900 mb-4">
             Everything you need to stay on top of your health
           </h2>
-          <p className="text-slate-400 text-lg">
+          <p className="text-slate-600 text-lg">
             Smart reminders, AI-driven insights, multi-lingual translation, and medical interactions tracking designed to keep you safe and healthy.
           </p>
         </div>
 
         <div className="grid md:grid-cols-3 gap-8">
-          <div className="bg-slate-900/60 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 hover:border-orange-500/50 transition-all">
-            <div className="w-12 h-12 bg-orange-500/10 rounded-xl flex items-center justify-center mb-4 text-orange-400">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-teal-200 transition-all">
+            <div className="w-12 h-12 bg-teal-50 rounded-xl flex items-center justify-center mb-4 text-teal-600">
               <Clock className="w-6 h-6" />
             </div>
-            <h3 className="text-xl font-semibold mb-2">Smart Reminders</h3>
-            <p className="text-slate-400 text-sm leading-relaxed">
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">Smart Reminders</h3>
+            <p className="text-slate-600 text-sm leading-relaxed">
               Timely reminders across web push and real-time websockets ensure you never miss your pills or treatment schedule.
             </p>
           </div>
 
-          <div className="bg-slate-900/60 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 hover:border-cyan-500/50 transition-all">
-            <div className="w-12 h-12 bg-cyan-500/10 rounded-xl flex items-center justify-center mb-4 text-cyan-400">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-sky-200 transition-all">
+            <div className="w-12 h-12 bg-sky-50 rounded-xl flex items-center justify-center mb-4 text-sky-600">
               <TrendingUp className="w-6 h-6" />
             </div>
-            <h3 className="text-xl font-semibold mb-2">Adherence & Analytics</h3>
-            <p className="text-slate-400 text-sm leading-relaxed">
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">Adherence & Analytics</h3>
+            <p className="text-slate-600 text-sm leading-relaxed">
               Track dosage streaks, visual adherence charts, and health logs to share with your healthcare providers.
             </p>
           </div>
 
-          <div className="bg-slate-900/60 backdrop-blur-sm border border-slate-800 rounded-2xl p-6 hover:border-rose-500/50 transition-all">
-            <div className="w-12 h-12 bg-rose-500/10 rounded-xl flex items-center justify-center mb-4 text-rose-400">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-rose-200 transition-all">
+            <div className="w-12 h-12 bg-rose-50 rounded-xl flex items-center justify-center mb-4 text-rose-600">
               <Sparkles className="w-6 h-6" />
             </div>
-            <h3 className="text-xl font-semibold mb-2">Multi-Agent AI Insights</h3>
-            <p className="text-slate-400 text-sm leading-relaxed">
+            <h3 className="text-lg font-semibold text-slate-900 mb-2">Multi-Agent AI Insights</h3>
+            <p className="text-slate-600 text-sm leading-relaxed">
               Get drug interaction checks, dosage advice, lab report analyses, and 24/7 personalized care navigation.
             </p>
           </div>
@@ -442,32 +417,32 @@ export default function LandingPage() {
       </section>
 
       {/* About Section */}
-      <section id="about" className="relative z-10 max-w-7xl mx-auto px-6 py-20 border-t border-slate-800/80">
+      <section id="about" className="relative z-10 max-w-7xl mx-auto px-6 py-20 border-t border-slate-200">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div>
-            <h2 className="text-3xl md:text-4xl font-bold mb-6">
+            <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-slate-900 mb-6">
               Empowering Patients with Intelligent Medical Coordination
             </h2>
-            <p className="text-slate-400 leading-relaxed mb-4">
+            <p className="text-slate-600 leading-relaxed mb-4">
               MedRemind is built to tackle poor medication adherence and missed prescriptions—one of the leading causes of preventable health complications worldwide.
             </p>
-            <p className="text-slate-400 leading-relaxed mb-6">
+            <p className="text-slate-600 leading-relaxed mb-6">
               Our platform connects calendar synchronization, lab report parsing, and multi-agent health intelligence into a seamless, accessible experience.
             </p>
-            <div className="flex items-center space-x-6 text-sm text-slate-300">
+            <div className="flex items-center space-x-6 text-sm text-slate-700">
               <div className="flex items-center space-x-2">
-                <Shield className="w-5 h-5 text-emerald-400" />
+                <Shield className="w-5 h-5 text-emerald-600" />
                 <span>Encrypted & Private</span>
               </div>
               <div className="flex items-center space-x-2">
-                <Heart className="w-5 h-5 text-rose-400" />
+                <Heart className="w-5 h-5 text-rose-600" />
                 <span>Patient Centric</span>
               </div>
             </div>
           </div>
-          <div className="bg-gradient-to-br from-slate-900 to-slate-800/80 border border-slate-800 rounded-3xl p-8 shadow-xl">
-            <h3 className="text-2xl font-bold mb-4 text-orange-400">Our Mission</h3>
-            <p className="text-slate-300 leading-relaxed">
+          <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm">
+            <h3 className="text-2xl font-semibold mb-4 text-teal-700">Our Mission</h3>
+            <p className="text-slate-600 leading-relaxed">
               To make medication adherence effortless, informed, and accessible to everyone regardless of language barriers or medical complexity.
             </p>
           </div>
@@ -475,20 +450,20 @@ export default function LandingPage() {
       </section>
 
       {/* Contact Section */}
-      <section id="contact" className="relative z-10 max-w-7xl mx-auto px-6 py-20 border-t border-slate-800/80">
+      <section id="contact" className="relative z-10 max-w-7xl mx-auto px-6 py-20 border-t border-slate-200">
         <div className="max-w-2xl mx-auto text-center space-y-6">
-          <h2 className="text-3xl md:text-4xl font-bold">Get in Touch</h2>
-          <p className="text-slate-400">
+          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-slate-900">Get in Touch</h2>
+          <p className="text-slate-600">
             Have questions, feedback, or need assistance? Reach out to our team.
           </p>
-          <div className="inline-flex items-center space-x-3 bg-slate-900 border border-slate-800 px-6 py-3 rounded-full text-slate-300 hover:text-white hover:border-slate-700 transition-colors">
+          <div className="inline-flex items-center space-x-3 bg-white border border-slate-200 shadow-sm px-6 py-3 rounded-full text-slate-700 hover:text-teal-700 hover:border-teal-200 transition-colors">
             <span>support@medremind.ai</span>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-slate-800/80 py-8 text-center text-slate-500 text-sm">
+      <footer className="relative z-10 border-t border-slate-200 py-8 text-center text-slate-500 text-sm bg-white">
         <p>© 2026 MedRemind. All rights reserved.</p>
       </footer>
     </div>

@@ -107,29 +107,29 @@ const ReportAnalysis = () => {
   };
 
   return (
-    <div className="min-h-screen p-8 bg-slate-950 text-gray-100">
-      <h2 className="text-3xl font-extrabold text-center text-orange-400 mb-8">
+    <div className="min-h-screen p-8 bg-slate-50 text-slate-900">
+      <h2 className="text-3xl font-semibold tracking-tight text-center text-slate-900 mb-8">
         🩺 Health Report Analysis
       </h2>
 
-      <div className="max-w-2xl mx-auto bg-slate-900 p-6 rounded-3xl shadow-xl border border-slate-800">
-        <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-700 rounded-2xl mb-6 hover:border-orange-400 transition-all">
-          <FileUp className="w-16 h-16 text-slate-500 mb-4" />
+      <div className="max-w-2xl mx-auto bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-300 bg-slate-50 rounded-2xl mb-6 hover:border-teal-400 hover:bg-teal-50/40 transition-colors">
+          <FileUp className="w-14 h-14 text-teal-600 mb-4" />
           <input
             type="file"
             onChange={handleFileChange}
-            className="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-orange-500/10 file:text-orange-400 hover:file:bg-orange-500/20"
+            className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-teal-600 file:text-white hover:file:bg-teal-700 file:cursor-pointer"
           />
-          {file && <p className="mt-4 text-slate-300">Selected: {file.name}</p>}
+          {file && <p className="mt-4 text-sm text-slate-700">Selected: {file.name}</p>}
         </div>
 
         {/* Language selector */}
         <div className="mb-4 flex items-center gap-2">
-          <Globe size={18} className="text-orange-400" />
+          <Globe size={18} className="text-teal-600" />
           <select
             value={selectedLanguage}
             onChange={(e) => handleLanguageChange(e.target.value)}
-            className="flex-1 p-2 rounded-md bg-slate-800 border border-slate-700 text-gray-100 text-sm"
+            className="flex-1 px-3 py-2 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 text-sm"
           >
             {supportedLanguages.map((lang) => (
               <option key={lang.code} value={lang.code}>
@@ -141,7 +141,7 @@ const ReportAnalysis = () => {
 
         <button
           onClick={handleGenerateAnalysis}
-          className="w-full bg-orange-400 hover:bg-orange-500 text-slate-900 font-bold py-3 px-4 rounded-md transition disabled:bg-slate-600"
+          className="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-3 px-4 rounded-xl shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 disabled:opacity-50"
           disabled={loading}
         >
           {loading ? (
@@ -155,17 +155,17 @@ const ReportAnalysis = () => {
         </button>
 
         {error && (
-          <div className="mt-6 p-4 bg-red-500/10 border border-red-500/30 rounded-lg flex items-center space-x-3">
-            <AlertCircle className="text-red-400" />
-            <p className="text-red-400 font-medium">{error}</p>
+          <div className="mt-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-center space-x-3">
+            <AlertCircle className="text-red-600" />
+            <p className="text-red-700 font-medium">{error}</p>
           </div>
         )}
 
         {analysis && (
-          <div className="mt-8 p-6 bg-slate-800/50 rounded-2xl border border-slate-700 space-y-4">
+          <div className="mt-8 p-6 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-2xl font-bold text-green-400 flex items-center space-x-2">
-                <Sparkles />
+              <h3 className="text-xl font-semibold text-slate-900 flex items-center space-x-2">
+                <Sparkles className="text-teal-600" />
                 <span>Analysis Results</span>
               </h3>
               
@@ -192,7 +192,7 @@ const ReportAnalysis = () => {
               {translatedAnalysis && (
                 <button
                   onClick={() => setShowTranslated(!showTranslated)}
-                  className="flex items-center gap-2 px-3 py-1 text-sm rounded-lg bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 transition"
+                  className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors"
                 >
                   {showTranslated ? (
                     <>
@@ -211,14 +211,14 @@ const ReportAnalysis = () => {
 
             {/* Translation loading state */}
             {translating && (
-              <div className="flex items-center gap-2 text-blue-400">
+              <div className="flex items-center gap-2 text-sky-600">
                 <Loader className="animate-spin" size={16} />
                 <span className="text-sm">Translating...</span>
               </div>
             )}
 
             {/* Analysis text */}
-            <div className="text-slate-300 whitespace-pre-wrap leading-relaxed">
+            <div className="text-slate-700 whitespace-pre-wrap leading-relaxed">
               {showTranslated && translatedAnalysis ? translatedAnalysis : analysis}
             </div>
           </div>

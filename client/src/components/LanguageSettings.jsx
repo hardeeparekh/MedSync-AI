@@ -66,16 +66,16 @@ export default function LanguageSettings() {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="p-2 hover:bg-slate-800/50 rounded-lg transition-all flex items-center gap-2"
+        className="p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 rounded-xl transition-colors flex items-center gap-2"
         title="Language settings"
       >
         <Settings className="w-5 h-5" />
       </button>
 
       {isOpen && (
-        <div className="absolute top-full right-0 mt-2 w-56 bg-slate-900/95 backdrop-blur-xl rounded-xl border border-slate-700 shadow-xl z-50">
-          <div className="p-3 border-b border-slate-700">
-            <p className="text-xs font-semibold text-slate-400 uppercase">Language</p>
+        <div className="absolute top-full right-0 mt-2 w-56 bg-white rounded-xl border border-slate-200 shadow-lg z-50">
+          <div className="p-3 border-b border-slate-200">
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Language</p>
           </div>
           
           <div className="py-2">
@@ -84,8 +84,8 @@ export default function LanguageSettings() {
                 key={lang.code}
                 onClick={() => handleLanguageChange(lang.code)}
                 disabled={isSaving}
-                className={`w-full px-4 py-3 text-left text-sm flex items-center justify-between hover:bg-slate-800/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                  currentLanguage === lang.code ? 'bg-slate-800/50 text-cyan-400' : 'text-slate-300'
+                className={`w-full px-4 py-3 text-left text-sm flex items-center justify-between hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+                  currentLanguage === lang.code ? 'bg-teal-50 text-teal-700' : 'text-slate-700'
                 }`}
               >
                 <div>
@@ -93,13 +93,13 @@ export default function LanguageSettings() {
                   <div className="text-xs text-slate-500">{lang.name}</div>
                 </div>
                 {currentLanguage === lang.code && (
-                  <Check className="w-4 h-4 text-cyan-400" />
+                  <Check className="w-4 h-4 text-teal-600" />
                 )}
               </button>
             ))}
           </div>
 
-          <div className="px-4 py-3 border-t border-slate-700 text-xs text-slate-400">
+          <div className="px-4 py-3 border-t border-slate-200 text-xs text-slate-500">
             Current: {currentLanguageName?.nativeName}
           </div>
         </div>

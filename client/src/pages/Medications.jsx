@@ -81,7 +81,7 @@ export default function Medications() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
       <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-6">
 
         <header className="flex flex-wrap items-center justify-between gap-4">
@@ -89,20 +89,20 @@ export default function Medications() {
             <button
               onClick={() => navigate('/dashboard')}
               aria-label="Back to the dashboard"
-              className="p-3 hover:bg-slate-800/50 rounded-xl transition-all group"
+              className="p-2.5 bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 rounded-xl shadow-sm transition-all group"
             >
               <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
             </button>
             <div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-orange-400 to-rose-400 bg-clip-text text-transparent">
+              <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
                 My Medicines
               </h1>
-              <p className="text-slate-400">Edit a schedule, delete a medicine, or open its dose history</p>
+              <p className="text-slate-500">Edit a schedule, delete a medicine, or open its dose history</p>
             </div>
           </div>
           <button
             onClick={() => navigate('/addMedication')}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg font-semibold bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 transition-all"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40"
           >
             <Plus className="w-5 h-5" />
             Add medicine
@@ -110,7 +110,7 @@ export default function Medications() {
         </header>
 
         {error && (
-          <div role="alert" className="flex items-start gap-2 bg-red-500/15 border border-red-500/40 text-red-200 rounded-xl px-4 py-3">
+          <div role="alert" className="flex items-start gap-2 bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3">
             <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -121,40 +121,40 @@ export default function Medications() {
             <Loader size="lg" color="orange" />
           </div>
         ) : medicines.length === 0 && !error ? (
-          <div className="bg-slate-900/50 rounded-2xl p-10 border border-slate-800 text-center">
-            <Pill className="w-14 h-14 text-slate-600 mx-auto mb-4" />
-            <p className="text-slate-400">You have not added a medicine yet.</p>
+          <div className="bg-white rounded-2xl p-10 border border-slate-200 shadow-sm text-center">
+            <Pill className="w-14 h-14 text-slate-300 mx-auto mb-4" />
+            <p className="text-slate-500">You have not added a medicine yet.</p>
           </div>
         ) : (
           <ul className="space-y-4">
             {medicines.map((med) => {
               const stockTracked = Number.isInteger(med.stockCount);
               return (
-                <li key={med._id} className="bg-slate-900/50 rounded-2xl p-5 border border-slate-800">
+                <li key={med._id} className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0 space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-xl font-bold break-words">{med.pillName}</h2>
+                        <h2 className="text-xl font-semibold text-slate-900 break-words">{med.pillName}</h2>
                         {!med.active && (
-                          <span className="px-2 py-0.5 rounded-md text-xs bg-slate-700 text-slate-300 border border-slate-600">
+                          <span className="px-2 py-0.5 rounded-md text-xs bg-slate-100 text-slate-600 border border-slate-200">
                             Course ended
                           </span>
                         )}
                         {med.lowStock && (
-                          <span className="px-2 py-0.5 rounded-md text-xs bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                          <span className="px-2 py-0.5 rounded-md text-xs bg-amber-50 text-amber-700 border border-amber-200">
                             Refill soon
                           </span>
                         )}
                       </div>
 
                       {(med.dosageAmount || med.frequency) && (
-                        <p className="text-slate-400 text-sm">
+                        <p className="text-slate-500 text-sm">
                           {[med.dosageAmount, med.frequency].filter(Boolean).join(' • ')}
                         </p>
                       )}
 
-                      <p className="text-slate-300 text-sm flex flex-wrap items-center gap-2">
-                        <Clock className="w-4 h-4 text-slate-500" />
+                      <p className="text-slate-600 text-sm flex flex-wrap items-center gap-2">
+                        <Clock className="w-4 h-4 text-slate-400" />
                         {(med.dosageTimes || []).map((dose) => dose.time).join(', ') || 'No times'}
                         <span className="text-slate-500">on</span>
                         {(med.dosageDays || []).length === 7
@@ -173,7 +173,7 @@ export default function Medications() {
                     <div className="flex flex-wrap gap-2">
                       <button
                         onClick={() => navigate(`/dose-calendar?med=${encodeURIComponent(med._id)}`)}
-                        className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700 transition-all"
+                        className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors"
                       >
                         <CalendarDays className="w-4 h-4" />
                         History
@@ -181,7 +181,7 @@ export default function Medications() {
                       <button
                         onClick={() => navigate(`/addMedication?edit=${encodeURIComponent(med._id)}`)}
                         aria-label={`Edit ${med.pillName}`}
-                        className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/25 transition-all"
+                        className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm bg-teal-50 border border-teal-200 text-teal-700 hover:bg-teal-100 transition-colors"
                       >
                         <Pencil className="w-4 h-4" />
                         Edit
@@ -189,7 +189,7 @@ export default function Medications() {
                       <button
                         onClick={() => setConfirmDelete(med)}
                         aria-label={`Delete ${med.pillName}`}
-                        className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm bg-red-500/15 border border-red-500/40 text-red-300 hover:bg-red-500/25 transition-all"
+                        className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm bg-white border border-red-200 text-red-600 hover:bg-red-50 transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                         Delete
@@ -206,14 +206,14 @@ export default function Medications() {
       {/* Confirm before deleting: it cannot be undone */}
       {confirmDelete && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="deleteMedicineTitle"
         >
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-md w-full space-y-4">
-            <h2 id="deleteMedicineTitle" className="text-xl font-bold">Delete {confirmDelete.pillName}?</h2>
-            <p className="text-slate-300 text-sm">
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-xl p-6 max-w-md w-full space-y-4">
+            <h2 id="deleteMedicineTitle" className="text-xl font-semibold text-slate-900">Delete {confirmDelete.pillName}?</h2>
+            <p className="text-slate-600 text-sm">
               This removes the medicine, its reminders and its whole dose history. It cannot be undone.
               To stop a medicine and keep its history, edit it and set an end date instead.
             </p>
@@ -221,14 +221,14 @@ export default function Medications() {
               <button
                 onClick={() => setConfirmDelete(null)}
                 disabled={deleting}
-                className="px-4 py-2 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 hover:bg-slate-700 transition-all disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDelete}
                 disabled={deleting}
-                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold transition-all disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-medium shadow-sm transition-colors disabled:opacity-50"
               >
                 {deleting ? 'Deleting...' : 'Delete'}
               </button>

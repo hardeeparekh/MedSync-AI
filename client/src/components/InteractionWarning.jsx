@@ -7,39 +7,39 @@ const SEVERITY_CONFIG = {
   major: {
     icon: XCircle,
     label: 'Major Interaction',
-    wrapperClass: 'bg-red-950/60 border-red-500',
-    iconClass: 'text-red-400',
-    headingClass: 'text-red-300',
-    badgeClass: 'bg-red-500/20 text-red-300',
+    wrapperClass: 'bg-white border-red-200 border-t-4 border-t-red-500',
+    iconClass: 'text-red-600',
+    headingClass: 'text-red-700',
+    badgeClass: 'bg-red-50 text-red-700 border border-red-200',
     overrideBtnClass: 'bg-red-600 hover:bg-red-700',
   },
   moderate: {
     icon: AlertTriangle,
     label: 'Moderate Interaction',
-    wrapperClass: 'bg-yellow-950/60 border-yellow-500',
-    iconClass: 'text-yellow-400',
-    headingClass: 'text-yellow-300',
-    badgeClass: 'bg-yellow-500/20 text-yellow-300',
-    overrideBtnClass: 'bg-yellow-600 hover:bg-yellow-700',
+    wrapperClass: 'bg-white border-amber-200 border-t-4 border-t-amber-500',
+    iconClass: 'text-amber-600',
+    headingClass: 'text-amber-700',
+    badgeClass: 'bg-amber-50 text-amber-700 border border-amber-200',
+    overrideBtnClass: 'bg-amber-600 hover:bg-amber-700',
   },
   minor: {
     icon: ShieldAlert,
     label: 'Minor Interaction',
-    wrapperClass: 'bg-blue-950/60 border-blue-500',
-    iconClass: 'text-blue-400',
-    headingClass: 'text-blue-300',
-    badgeClass: 'bg-blue-500/20 text-blue-300',
-    overrideBtnClass: 'bg-blue-600 hover:bg-blue-700',
+    wrapperClass: 'bg-white border-sky-200 border-t-4 border-t-sky-500',
+    iconClass: 'text-sky-600',
+    headingClass: 'text-sky-700',
+    badgeClass: 'bg-sky-50 text-sky-700 border border-sky-200',
+    overrideBtnClass: 'bg-sky-600 hover:bg-sky-700',
   },
   // A source names the pair but does not rate how serious it is
   unknown: {
     icon: ShieldAlert,
     label: 'Possible Interaction',
-    wrapperClass: 'bg-slate-900/80 border-slate-500',
-    iconClass: 'text-slate-300',
-    headingClass: 'text-slate-200',
-    badgeClass: 'bg-slate-500/20 text-slate-300',
-    overrideBtnClass: 'bg-slate-600 hover:bg-slate-700',
+    wrapperClass: 'bg-white border-slate-200 border-t-4 border-t-slate-400',
+    iconClass: 'text-slate-600',
+    headingClass: 'text-slate-700',
+    badgeClass: 'bg-slate-100 text-slate-700 border border-slate-200',
+    overrideBtnClass: 'bg-slate-700 hover:bg-slate-800',
   },
 };
 
@@ -69,7 +69,7 @@ export default function InteractionWarning({ interactions, highestSeverity, bloc
   return (
     // FIX 4: ARIA dialog semantics for screen readers
     <div
-      className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={headingId}
@@ -78,7 +78,7 @@ export default function InteractionWarning({ interactions, highestSeverity, bloc
       <div
         ref={modalRef}
         tabIndex={-1}
-        className={`w-full max-w-lg rounded-2xl border ${config.wrapperClass} backdrop-blur-xl shadow-2xl p-6 space-y-5 outline-none`}
+        className={`w-full max-w-lg rounded-2xl border ${config.wrapperClass} shadow-xl p-6 space-y-5 outline-none`}
       >
         {/* Header */}
         <div className="flex items-center gap-3">
@@ -87,7 +87,7 @@ export default function InteractionWarning({ interactions, highestSeverity, bloc
             <h2 id={headingId} className={`text-lg font-bold ${config.headingClass}`}>
               ⚠️ {config.label} Detected
             </h2>
-            <p id={descId} className="text-sm text-slate-400">
+            <p id={descId} className="text-sm text-slate-500">
               This medication may interact with your existing regimen.
             </p>
           </div>
@@ -96,16 +96,16 @@ export default function InteractionWarning({ interactions, highestSeverity, bloc
         {/* Interaction list */}
         <ul className="space-y-3 max-h-60 overflow-y-auto pr-1" aria-label="Detected interactions">
           {interactions.map((interaction, idx) => (
-            <li key={idx} className="bg-slate-900/60 rounded-xl p-4 border border-slate-700 space-y-1">
+            <li key={idx} className="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full uppercase ${config.badgeClass}`}>
                   {interaction.severity === 'unknown' ? 'not rated' : interaction.severity}
                 </span>
-                <span className="text-sm font-medium text-white">
+                <span className="text-sm font-medium text-slate-900">
                   {interaction.drug1} ↔ {interaction.drug2}
                 </span>
               </div>
-              <p className="text-sm text-slate-300">{interaction.description}</p>
+              <p className="text-sm text-slate-600">{interaction.description}</p>
             </li>
           ))}
         </ul>
@@ -113,20 +113,20 @@ export default function InteractionWarning({ interactions, highestSeverity, bloc
         {/* Actions */}
         <div className="space-y-2 pt-1">
           {blocked && (
-            <p className="text-sm text-red-300 text-center font-medium">
+            <p className="text-sm text-red-700 text-center font-medium">
               Major interactions require doctor approval before proceeding.
             </p>
           )}
           <div className="grid grid-cols-2 gap-3">
             <button
               onClick={onCancel}
-              className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl text-sm font-medium text-white transition-all"
+              className="px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 transition-colors"
             >
               Cancel
             </button>
             <button
               onClick={onOverride}
-              className={`px-4 py-2.5 ${config.overrideBtnClass} rounded-xl text-sm font-medium text-white transition-all flex items-center justify-center gap-2`}
+              className={`px-4 py-2.5 ${config.overrideBtnClass} rounded-xl text-sm font-medium text-white shadow-sm transition-colors flex items-center justify-center gap-2`}
             >
               {blocked
                 ? <><XCircle className="w-4 h-4" aria-hidden="true" /> Override & Add Anyway</>

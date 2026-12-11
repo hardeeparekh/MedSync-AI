@@ -14,31 +14,31 @@ import { useNavigate } from 'react-router-dom';
 // Move StatCard outside component to prevent recreation on every render
 const StatCard = ({ title, value, subtitle, icon: Icon, trend, color = 'orange' }) => {
   const colorMap = {
-    orange: 'from-orange-500/30 to-rose-500/30 border-orange-400/40 text-orange-400',
-    green: 'from-emerald-500/30 to-green-500/30 border-emerald-400/40 text-emerald-400',
-    blue: 'from-cyan-500/30 to-blue-500/30 border-cyan-400/40 text-cyan-400',
-    purple: 'from-purple-500/30 to-violet-500/30 border-purple-400/40 text-purple-400',
-    red: 'from-red-500/30 to-rose-500/30 border-red-400/40 text-red-400',
-    amber: 'from-amber-500/30 to-orange-500/30 border-amber-400/40 text-amber-400'
+    orange: 'bg-teal-50 text-teal-600',
+    green: 'bg-emerald-50 text-emerald-600',
+    blue: 'bg-sky-50 text-sky-600',
+    purple: 'bg-violet-50 text-violet-600',
+    red: 'bg-red-50 text-red-600',
+    amber: 'bg-amber-50 text-amber-600'
   };
 
   return (
-    <div className="bg-slate-900/70 backdrop-blur-xl rounded-2xl p-6 border border-slate-700/50 hover:border-opacity-70 transition-all">
+    <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-start justify-between mb-4">
-        <div className={`w-12 h-12 bg-gradient-to-br ${colorMap[color]} rounded-xl flex items-center justify-center`}>
+        <div className={`w-12 h-12 ${colorMap[color]} rounded-xl flex items-center justify-center`}>
           <Icon className="w-6 h-6" />
         </div>
         {trend && (
-          <div className={`flex items-center space-x-1 px-2 py-1 rounded-lg ${trend.isPositive ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`}>
+          <div className={`flex items-center space-x-1 px-2 py-1 rounded-lg ${trend.isPositive ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
             {trend.isPositive ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
             <span className="text-xs font-bold">{Math.abs(trend.change)}%</span>
           </div>
         )}
       </div>
       <div className="space-y-1">
-        <h3 className="text-3xl font-bold text-white">{value}</h3>
-        <p className="text-slate-300 text-sm font-semibold">{title}</p>
-        {subtitle && <p className="text-xs text-slate-400 font-medium">{subtitle}</p>}
+        <h3 className="text-3xl font-semibold text-slate-900">{value}</h3>
+        <p className="text-slate-600 text-sm font-medium">{title}</p>
+        {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
       </div>
     </div>
   );
@@ -48,7 +48,7 @@ const StatCard = ({ title, value, subtitle, icon: Icon, trend, color = 'orange' 
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-slate-800/95 px-3 py-2 rounded-md border border-slate-700 shadow-lg text-xs text-slate-100 space-y-1">
+      <div className="bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-lg text-xs text-slate-900 space-y-1">
         <p className="font-semibold">{label}</p>
         {payload.map((entry, index) => (
           <p key={index} style={{ color: entry.color }}>
@@ -130,10 +130,10 @@ export default function Analytics() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-4 border-orange-500 border-t-transparent mx-auto mb-4"></div>
-          <p className="text-white text-lg font-medium">Loading analytics...</p>
+          <div className="animate-spin rounded-full h-16 w-16 border-4 border-teal-600 border-t-transparent mx-auto mb-4"></div>
+          <p className="text-slate-600 text-lg font-medium">Loading analytics...</p>
         </div>
       </div>
     );
@@ -141,10 +141,10 @@ export default function Analytics() {
 
   if (!data) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="text-center">
-          <AlertCircle className="w-16 h-16 text-slate-500 mx-auto mb-4" />
-          <p className="text-white text-lg font-medium">No analytics data available</p>
+          <AlertCircle className="w-16 h-16 text-slate-400 mx-auto mb-4" />
+          <p className="text-slate-600 text-lg font-medium">No analytics data available</p>
         </div>
       </div>
     );
@@ -155,11 +155,11 @@ export default function Analytics() {
   const adherenceRate = totalDoses > 0 ? ((data.taken / totalDoses) * 100).toFixed(1) : 0;
 
   const statusDistribution = [
-    { name: 'Taken', value: data.taken, color: '#34d399' },
-    { name: 'Missed', value: data.missed, color: '#f87171' },
-    { name: 'Delayed', value: data.delayed, color: '#fbbf24' },
-    { name: 'Skipped', value: skippedDoses, color: '#38bdf8' },
-    { name: 'Pending', value: data.pending, color: '#60a5fa' }
+    { name: 'Taken', value: data.taken, color: '#0d9488' },
+    { name: 'Missed', value: data.missed, color: '#ef4444' },
+    { name: 'Delayed', value: data.delayed, color: '#f59e0b' },
+    { name: 'Skipped', value: skippedDoses, color: '#8b5cf6' },
+    { name: 'Pending', value: data.pending, color: '#0ea5e9' }
   ];
 
   const barData = Object.entries(data.byDay || {}).map(([dayKey, counts]) => {
@@ -250,32 +250,32 @@ export default function Analytics() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white p-6 space-y-6">
+    <div className="min-h-screen bg-slate-50 text-slate-900 p-6 lg:p-8 space-y-6">
       
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate(-1)}
-            className="p-3 hover:bg-slate-800/50 rounded-xl transition-all group"
+            className="p-2.5 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl shadow-sm transition-colors group"
           >
-            <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
+            <ArrowLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
           </button>
           <div>
-            <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-rose-500 rounded-xl flex items-center justify-center">
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-900 flex items-center gap-3">
+              <div className="w-10 h-10 bg-teal-600 text-white rounded-xl flex items-center justify-center shadow-sm">
                 <BarChart3 className="w-6 h-6" />
               </div>
               Analytics Dashboard
             </h1>
-            <p className="text-slate-300 mt-2 font-medium">Comprehensive insights into your medication adherence</p>
+            <p className="text-slate-500 mt-1">Comprehensive insights into your medication adherence</p>
           </div>
         </div>
         
         <div className="flex items-center gap-3">
           <button 
             onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center gap-2 px-4 py-2.5 bg-slate-800/70 hover:bg-slate-800 rounded-xl border border-slate-700/50 transition-all font-semibold text-slate-200"
+            className="flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 rounded-xl border border-slate-300 shadow-sm transition-colors font-medium text-slate-700"
           >
             <Filter className="w-5 h-5" />
             <span>Filters</span>
@@ -285,7 +285,7 @@ export default function Analytics() {
           <button
             onClick={handleExport}
             title="Download these numbers as a CSV file"
-            className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 rounded-xl transition-all font-semibold shadow-lg"
+            className="flex items-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl transition-colors font-medium shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40"
           >
             <Download className="w-5 h-5" />
             <span>Export</span>
@@ -295,18 +295,18 @@ export default function Analytics() {
 
       {/* Filters Panel */}
       {showFilters && (
-        <div className="bg-slate-900/70 backdrop-blur-xl rounded-2xl p-6 border border-slate-700/50 space-y-4">
-          <h3 className="font-bold text-white flex items-center gap-2">
-            <Filter className="w-5 h-5 text-orange-400" />
+        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <h3 className="font-semibold text-slate-900 flex items-center gap-2">
+            <Filter className="w-5 h-5 text-teal-600" />
             Filter Options
           </h3>
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-slate-300 mb-2">Date Range</label>
+              <label className="block text-sm font-medium text-slate-700 mb-2">Date Range</label>
               <select 
                 value={dateRange}
                 onChange={(e) => setDateRange(e.target.value)}
-                className="w-full bg-slate-800/70 border border-slate-700 rounded-xl px-4 py-2.5 text-white font-medium focus:border-orange-400 focus:outline-none transition-all"
+                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition"
               >
                 <option value="7days">Last 7 Days</option>
                 <option value="30days">Last 30 Days</option>
@@ -315,11 +315,11 @@ export default function Analytics() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-slate-300 mb-2">Medication</label>
+              <label className="block text-sm font-medium text-slate-700 mb-2">Medication</label>
               <select 
                 value={selectedMedicine}
                 onChange={(e) => setSelectedMedicine(e.target.value)}
-                className="w-full bg-slate-800/70 border border-slate-700 rounded-xl px-4 py-2.5 text-white font-medium focus:border-orange-400 focus:outline-none transition-all"
+                className="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-slate-900 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition"
               >
                 <option value="all">All Medications</option>
               </select>
@@ -364,13 +364,13 @@ export default function Analytics() {
       <div className="grid lg:grid-cols-2 gap-6">
         
         {/* Status Distribution Pie Chart */}
-        <div className="bg-slate-900/70 backdrop-blur-xl rounded-2xl p-6 border border-slate-700/50">
+        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h3 className="font-bold text-white text-lg">Overall Adherence</h3>
-              <p className="text-sm text-slate-400 font-medium mt-0.5">Status distribution breakdown</p>
+              <h3 className="font-semibold text-slate-900 text-lg">Overall Adherence</h3>
+              <p className="text-sm text-slate-500 mt-0.5">Status distribution breakdown</p>
             </div>
-            <PieChart className="w-6 h-6 text-purple-400" />
+            <PieChart className="w-6 h-6 text-violet-600" />
           </div>
           <div className="flex items-center justify-center">
             <ResponsiveContainer width="100%" height={300}>
@@ -391,7 +391,7 @@ export default function Analytics() {
                   {statusDistribution.map((entry, index) => (
                     <Cell 
                       key={`cell-${index}`} 
-                      fill={entry.value === 0 ? '#64748b' : entry.color}
+                      fill={entry.value === 0 ? '#e2e8f0' : entry.color}
                       style={{ cursor: 'pointer' }}
                     />
                   ))}
@@ -400,7 +400,7 @@ export default function Analytics() {
                 <Legend
                   verticalAlign="bottom"
                   iconType="circle"
-                  wrapperStyle={{ color: '#cbd5e1', fontWeight: 600 }}
+                  wrapperStyle={{ color: '#64748b', fontWeight: 500 }}
                 />
               </RePieChart>
             </ResponsiveContainer>
@@ -408,33 +408,33 @@ export default function Analytics() {
         </div>
 
         {/* Weekly Trend Bar Chart */}
-        <div className="bg-slate-900/70 backdrop-blur-xl rounded-2xl p-6 border border-slate-700/50">
+        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h3 className="font-bold text-white text-lg">Weekly Medication Trend</h3>
-              <p className="text-sm text-slate-400 font-medium mt-0.5">Daily breakdown over time</p>
+              <h3 className="font-semibold text-slate-900 text-lg">Weekly Medication Trend</h3>
+              <p className="text-sm text-slate-500 mt-0.5">Daily breakdown over time</p>
             </div>
-            <Activity className="w-6 h-6 text-cyan-400" />
+            <Activity className="w-6 h-6 text-sky-600" />
           </div>
           <ResponsiveContainer width="100%" height={300}>
             <ReBarChart data={barData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
               <XAxis 
                 dataKey="date" 
-                stroke="#94a3b8" 
-                style={{ fontSize: '12px', fontWeight: 600 }}
+                stroke="#64748b" 
+                style={{ fontSize: '12px', fontWeight: 500 }}
               />
               <YAxis 
-                stroke="#94a3b8" 
-                style={{ fontSize: '12px', fontWeight: 600 }}
+                stroke="#64748b" 
+                style={{ fontSize: '12px', fontWeight: 500 }}
               />
               <Tooltip content={<CustomTooltip />} />
-              <Legend wrapperStyle={{ color: '#cbd5e1', fontWeight: 600 }} />
-              <Bar dataKey="taken" fill="#34d399" radius={[6, 6, 0, 0]} minPointSize={5} />
-              <Bar dataKey="missed" fill="#f87171" radius={[6, 6, 0, 0]} minPointSize={5} />
-              <Bar dataKey="delayed" fill="#fbbf24" radius={[6, 6, 0, 0]} minPointSize={5} />
-              <Bar dataKey="skipped" fill="#38bdf8" radius={[6, 6, 0, 0]} minPointSize={5} />
-              <Bar dataKey="pending" fill="#60a5fa" radius={[6, 6, 0, 0]} minPointSize={5} />
+              <Legend wrapperStyle={{ color: '#64748b', fontWeight: 500 }} />
+              <Bar dataKey="taken" fill="#0d9488" radius={[6, 6, 0, 0]} minPointSize={5} />
+              <Bar dataKey="missed" fill="#ef4444" radius={[6, 6, 0, 0]} minPointSize={5} />
+              <Bar dataKey="delayed" fill="#f59e0b" radius={[6, 6, 0, 0]} minPointSize={5} />
+              <Bar dataKey="skipped" fill="#8b5cf6" radius={[6, 6, 0, 0]} minPointSize={5} />
+              <Bar dataKey="pending" fill="#0ea5e9" radius={[6, 6, 0, 0]} minPointSize={5} />
             </ReBarChart>
           </ResponsiveContainer>
         </div>
@@ -442,81 +442,81 @@ export default function Analytics() {
 
       {/* Summary Stats */}
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-slate-900/70 backdrop-blur-xl rounded-2xl p-6 border border-slate-700/50">
+        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-gradient-to-br from-emerald-500/30 to-green-500/30 rounded-xl flex items-center justify-center">
-              <CheckCircle className="w-6 h-6 text-emerald-400" />
+            <div className="w-10 h-10 bg-teal-50 rounded-xl flex items-center justify-center">
+              <CheckCircle className="w-5 h-5 text-teal-600" />
             </div>
-            <h3 className="font-bold text-white">Taken</h3>
+            <h3 className="font-semibold text-slate-900">Taken</h3>
           </div>
-          <p className="text-3xl font-bold text-white mb-2">{data.taken}</p>
-          <div className="w-full bg-slate-700/50 rounded-full h-2">
+          <p className="text-3xl font-semibold text-slate-900 mb-2">{data.taken}</p>
+          <div className="w-full bg-slate-100 rounded-full h-2">
             <div 
-              className="bg-gradient-to-r from-emerald-500 to-green-500 h-2 rounded-full transition-all"
+              className="bg-teal-500 h-2 rounded-full transition-all"
               style={{ width: `${totalDoses > 0 ? (data.taken / totalDoses * 100) : 0}%` }}
             />
           </div>
         </div>
 
-        <div className="bg-slate-900/70 backdrop-blur-xl rounded-2xl p-6 border border-slate-700/50">
+        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-gradient-to-br from-red-500/30 to-rose-500/30 rounded-xl flex items-center justify-center">
-              <XCircle className="w-6 h-6 text-red-400" />
+            <div className="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center">
+              <XCircle className="w-5 h-5 text-red-600" />
             </div>
-            <h3 className="font-bold text-white">Missed</h3>
+            <h3 className="font-semibold text-slate-900">Missed</h3>
           </div>
-          <p className="text-3xl font-bold text-white mb-2">{data.missed}</p>
-          <div className="w-full bg-slate-700/50 rounded-full h-2">
+          <p className="text-3xl font-semibold text-slate-900 mb-2">{data.missed}</p>
+          <div className="w-full bg-slate-100 rounded-full h-2">
             <div 
-              className="bg-gradient-to-r from-red-500 to-rose-500 h-2 rounded-full transition-all"
+              className="bg-red-500 h-2 rounded-full transition-all"
               style={{ width: `${totalDoses > 0 ? (data.missed / totalDoses * 100) : 0}%` }}
             />
           </div>
         </div>
 
-        <div className="bg-slate-900/70 backdrop-blur-xl rounded-2xl p-6 border border-slate-700/50">
+        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-gradient-to-br from-amber-500/30 to-orange-500/30 rounded-xl flex items-center justify-center">
-              <Clock className="w-6 h-6 text-amber-400" />
+            <div className="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center">
+              <Clock className="w-5 h-5 text-amber-600" />
             </div>
-            <h3 className="font-bold text-white">Delayed</h3>
+            <h3 className="font-semibold text-slate-900">Delayed</h3>
           </div>
-          <p className="text-3xl font-bold text-white mb-2">{data.delayed}</p>
-          <div className="w-full bg-slate-700/50 rounded-full h-2">
+          <p className="text-3xl font-semibold text-slate-900 mb-2">{data.delayed}</p>
+          <div className="w-full bg-slate-100 rounded-full h-2">
             <div 
-              className="bg-gradient-to-r from-amber-500 to-orange-500 h-2 rounded-full transition-all"
+              className="bg-amber-500 h-2 rounded-full transition-all"
               style={{ width: `${totalDoses > 0 ? (data.delayed / totalDoses * 100) : 0}%` }}
             />
           </div>
         </div>
 
-        <div className="bg-slate-900/70 backdrop-blur-xl rounded-2xl p-6 border border-slate-700/50">
+        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-500/30 to-cyan-500/30 rounded-xl flex items-center justify-center">
-              <Activity className="w-6 h-6 text-blue-400" />
+            <div className="w-10 h-10 bg-sky-50 rounded-xl flex items-center justify-center">
+              <Activity className="w-5 h-5 text-sky-600" />
             </div>
-            <h3 className="font-bold text-white">Pending</h3>
+            <h3 className="font-semibold text-slate-900">Pending</h3>
           </div>
-          <p className="text-3xl font-bold text-white mb-2">{data.pending}</p>
-          <div className="w-full bg-slate-700/50 rounded-full h-2">
+          <p className="text-3xl font-semibold text-slate-900 mb-2">{data.pending}</p>
+          <div className="w-full bg-slate-100 rounded-full h-2">
             <div 
-              className="bg-gradient-to-r from-blue-500 to-cyan-500 h-2 rounded-full transition-all"
+              className="bg-sky-500 h-2 rounded-full transition-all"
               style={{ width: `${totalDoses > 0 ? (data.pending / totalDoses * 100) : 0}%` }}
             />
           </div>
         </div>
 
-        <div className="bg-slate-900/70 backdrop-blur-xl rounded-2xl p-6 border border-slate-700/50">
+        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-gradient-to-br from-sky-500/30 to-blue-500/30 rounded-xl flex items-center justify-center">
-              <XCircle className="w-6 h-6 text-sky-400" />
+            <div className="w-10 h-10 bg-violet-50 rounded-xl flex items-center justify-center">
+              <XCircle className="w-5 h-5 text-violet-600" />
             </div>
-            <h3 className="font-bold text-white">Skipped</h3>
+            <h3 className="font-semibold text-slate-900">Skipped</h3>
           </div>
-          <p className="text-3xl font-bold text-white mb-2">{skippedDoses}</p>
-          <div className="w-full bg-slate-700/50 rounded-full h-2">
+          <p className="text-3xl font-semibold text-slate-900 mb-2">{skippedDoses}</p>
+          <div className="w-full bg-slate-100 rounded-full h-2">
             <div 
-              className="bg-gradient-to-r from-sky-500 to-blue-500 h-2 rounded-full transition-all"
+              className="bg-violet-500 h-2 rounded-full transition-all"
               style={{ width: `${totalDoses > 0 ? (skippedDoses / totalDoses * 100) : 0}%` }}
             />
           </div>
@@ -524,43 +524,43 @@ export default function Analytics() {
       </div>
 
       {/* Insights & Recommendations */}
-      <div className="bg-slate-900/70 backdrop-blur-xl rounded-2xl p-6 border border-slate-700/50">
+      <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 bg-gradient-to-br from-purple-500/30 to-violet-500/30 rounded-xl flex items-center justify-center">
-            <Activity className="w-6 h-6 text-purple-400" />
+          <div className="w-10 h-10 bg-violet-50 rounded-xl flex items-center justify-center">
+            <Activity className="w-5 h-5 text-violet-600" />
           </div>
           <div>
-            <h3 className="font-bold text-white text-lg">AI-Powered Insights</h3>
-            <p className="text-sm text-slate-400 font-medium">Personalized recommendations based on your patterns</p>
+            <h3 className="font-semibold text-slate-900 text-lg">AI-Powered Insights</h3>
+            <p className="text-sm text-slate-500">Personalized recommendations based on your patterns</p>
           </div>
         </div>
         <div className="grid md:grid-cols-3 gap-4">
           {insights.map((insight, idx) => (
             <div 
               key={idx}
-              className={`bg-slate-800/60 rounded-xl p-5 border transition-all ${
-                insight.type === 'success' ? 'border-emerald-400/40 hover:border-emerald-400/60' :
-                insight.type === 'warning' ? 'border-amber-400/40 hover:border-amber-400/60' :
-                'border-cyan-400/40 hover:border-cyan-400/60'
+              className={`bg-white rounded-xl p-5 border transition-colors ${
+                insight.type === 'success' ? 'border-emerald-200 hover:border-emerald-300' :
+                insight.type === 'warning' ? 'border-amber-200 hover:border-amber-300' :
+                'border-sky-200 hover:border-sky-300'
               }`}
             >
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${
-                insight.type === 'success' ? 'bg-emerald-500/20' :
-                insight.type === 'warning' ? 'bg-amber-500/20' :
-                'bg-cyan-500/20'
+                insight.type === 'success' ? 'bg-emerald-50' :
+                insight.type === 'warning' ? 'bg-amber-50' :
+                'bg-sky-50'
               }`}>
                 {React.createElement(insight.icon, { className: `w-5 h-5 ${
-                  insight.type === 'success' ? 'text-emerald-400' :
-                  insight.type === 'warning' ? 'text-amber-400' :
-                  'text-cyan-400'
+                  insight.type === 'success' ? 'text-emerald-600' :
+                  insight.type === 'warning' ? 'text-amber-600' :
+                  'text-sky-600'
                 }` })}
               </div>
-              <h4 className="font-bold text-white mb-2">{insight.title}</h4>
-              <p className="text-sm text-slate-300 mb-3 font-medium">{insight.description}</p>
-              <button className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition-all ${
-                insight.type === 'success' ? 'bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30' :
-                insight.type === 'warning' ? 'bg-amber-500/20 text-amber-400 hover:bg-amber-500/30' :
-                'bg-cyan-500/20 text-cyan-400 hover:bg-cyan-500/30'
+              <h4 className="font-semibold text-slate-900 mb-2">{insight.title}</h4>
+              <p className="text-sm text-slate-600 mb-3">{insight.description}</p>
+              <button className={`text-xs font-medium px-3 py-1.5 rounded-lg transition-colors ${
+                insight.type === 'success' ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' :
+                insight.type === 'warning' ? 'bg-amber-50 text-amber-700 hover:bg-amber-100' :
+                'bg-sky-50 text-sky-700 hover:bg-sky-100'
               }`}>
                 {insight.action}
               </button>

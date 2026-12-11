@@ -64,7 +64,7 @@ export default function BulkMedicineInput() {
 Aspirin 75mg once daily starting from 07-Jan-2026
 Metformin 500mg twice daily from Monday to Friday until 14-Jan-2026
 `}
-        className="w-full px-4 py-3 bg-gray-700 bg-opacity-50 border border-purple-500 border-opacity-30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+        className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition"
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
@@ -74,14 +74,14 @@ Metformin 500mg twice daily from Monday to Friday until 14-Jan-2026
         <button
           onClick={handleSubmit}
           disabled={loading}
-          className="flex-1 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold text-lg rounded-lg flex items-center justify-center gap-2 hover:from-green-600 hover:to-emerald-700 transition-all shadow-lg shadow-green-500/50"
+          className="flex-1 py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-semibold text-base rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 disabled:opacity-50"
         >
           {loading ? "Processing..." : "Create Medication Entries"}
         </button>
 
         <button
           onClick={resetForm}
-          className="px-8 py-4 bg-gray-700 bg-opacity-50 text-purple-200 font-semibold rounded-lg hover:bg-opacity-70 transition"
+          className="px-8 py-3.5 bg-white border border-slate-300 text-slate-700 font-medium rounded-xl hover:bg-slate-50 transition-colors"
         >
           Reset
         </button>
@@ -89,26 +89,26 @@ Metformin 500mg twice daily from Monday to Friday until 14-Jan-2026
 
       {/* Result / Preview */}
       {result && (
-        <div className="mt-4 bg-gray-900 rounded-2xl p-6 border border-purple-500 border-opacity-20">
+        <div className="mt-4 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold text-green-400">✨ Bulk Add Result</h3>
+            <h3 className="text-lg font-semibold text-slate-900">✨ Bulk Add Result</h3>
             <button
               onClick={() => {
                 navigator.clipboard.writeText(JSON.stringify(result, null, 2));
                 alert("Copied!");
               }}
-              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition"
+              className="px-4 py-2 bg-teal-600 text-white font-medium rounded-xl hover:bg-teal-700 transition-colors shadow-sm"
             >
               Copy JSON
             </button>
           </div>
 
-          <pre className="text-green-300 text-sm overflow-x-auto bg-black bg-opacity-50 p-4 rounded-lg">
+          <pre className="text-slate-800 text-sm overflow-x-auto bg-slate-50 border border-slate-200 p-4 rounded-xl">
             {JSON.stringify(result, null, 2)}
           </pre>
 
           {result.failed && result.failed.length > 0 && (
-            <div className="mt-4 p-4 bg-red-500 bg-opacity-10 border border-red-500 border-opacity-30 rounded-lg text-red-300 text-sm">
+            <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
               <strong>Errors:</strong>
               <ul className="list-disc ml-5 mt-2">
                 {result.failed.map((err, idx) => (

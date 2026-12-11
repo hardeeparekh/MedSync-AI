@@ -26,10 +26,9 @@ export default function MultiAgentChat() {
       name: 'Medical Knowledge',
       endpoint: `${API_BASE_URL}/api/agents/medical`,
       icon: Brain,
-      gradient: 'from-purple-600 via-violet-600 to-indigo-600',
-      bgGradient: 'from-purple-950 via-violet-950 to-indigo-950',
-      accentColor: 'text-purple-400',
-      borderColor: 'border-purple-500',
+      chip: 'bg-violet-50 text-violet-600',
+      accentColor: 'text-violet-600',
+      borderColor: 'border-violet-200',
       description: 'Advanced medical knowledge & research',
       badge: 'General Health',
       complexity: 'Deep Learning Model'
@@ -39,10 +38,9 @@ export default function MultiAgentChat() {
       name: 'Personal Health',
       endpoint: `${API_BASE_URL}/api/agents/personal-health`,
       icon: Heart,
-      gradient: 'from-rose-600 via-pink-600 to-fuchsia-600',
-      bgGradient: 'from-rose-950 via-pink-950 to-fuchsia-950',
-      accentColor: 'text-rose-400',
-      borderColor: 'border-rose-500',
+      chip: 'bg-rose-50 text-rose-600',
+      accentColor: 'text-rose-600',
+      borderColor: 'border-rose-200',
       description: 'Your personalized health companion',
       badge: 'Context-Aware',
       complexity: 'Memory-Enhanced AI'
@@ -52,10 +50,9 @@ export default function MultiAgentChat() {
       name: 'Medication Specialist',
       endpoint: `${API_BASE_URL}/api/agents/medicine`,
       icon: Pill,
-      gradient: 'from-cyan-600 via-blue-600 to-indigo-600',
-      bgGradient: 'from-cyan-950 via-blue-950 to-indigo-950',
-      accentColor: 'text-cyan-400',
-      borderColor: 'border-cyan-500',
+      chip: 'bg-sky-50 text-sky-600',
+      accentColor: 'text-sky-600',
+      borderColor: 'border-sky-200',
       description: 'Pharmaceutical intelligence system',
       badge: 'Drug Database',
       complexity: 'Multi-Source Analysis'
@@ -65,10 +62,9 @@ export default function MultiAgentChat() {
       name: 'Emergency Triage',
       endpoint: `${API_BASE_URL}/api/agents/emergency`,
       icon: Activity,
-      gradient: 'from-orange-600 via-red-600 to-rose-600',
-      bgGradient: 'from-orange-950 via-red-950 to-rose-950',
-      accentColor: 'text-orange-400',
-      borderColor: 'border-orange-500',
+      chip: 'bg-amber-50 text-amber-600',
+      accentColor: 'text-amber-600',
+      borderColor: 'border-amber-200',
       description: 'Critical assessment & response',
       badge: 'Real-Time',
       complexity: 'Priority Algorithm'
@@ -152,38 +148,32 @@ export default function MultiAgentChat() {
   const currentAgent = agents[activeAgent];
 
   return (
-    <div className={`h-screen bg-gradient-to-br ${currentAgent.bgGradient} text-white transition-all duration-700 relative overflow-hidden`}>
-      
-      {/* Animated Background Elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className={`absolute w-[500px] h-[500px] bg-gradient-to-br ${currentAgent.gradient} opacity-20 rounded-full blur-3xl -top-48 -right-48 animate-pulse`} />
-        <div className={`absolute w-[500px] h-[500px] bg-gradient-to-br ${currentAgent.gradient} opacity-20 rounded-full blur-3xl -bottom-48 -left-48 animate-pulse`} style={{ animationDelay: '1s' }} />
-      </div>
+    <div className="h-screen bg-slate-50 text-slate-900 relative overflow-hidden">
 
       <div className="relative z-10 flex h-screen">
         
         {/* Left Sidebar - Agent Cards */}
-        <aside className={`${sidebarOpen ? 'w-72' : 'w-0'} bg-slate-900/30 backdrop-blur-2xl border-r border-slate-700/50 transition-all duration-300 overflow-hidden flex flex-col`}>
+        <aside className={`${sidebarOpen ? 'w-72' : 'w-0'} bg-white border-r border-slate-200 transition-all duration-300 overflow-hidden flex flex-col`}>
           <div className="p-4 flex-1 flex flex-col">
             {/* Header */}
             <div className="mb-4">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center space-x-2">
-                  <div className={`w-10 h-10 bg-gradient-to-br ${currentAgent.gradient} rounded-lg flex items-center justify-center shadow-lg`}>
+                  <div className="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm">
                     <Sparkles className="w-5 h-5" />
                   </div>
                   <div>
-                    <h1 className="text-lg font-bold">MedRemind</h1>
-                    <p className="text-xs text-slate-400">Multi-Agent AI</p>
+                    <h1 className="text-lg font-semibold text-slate-900">MedRemind</h1>
+                    <p className="text-xs text-slate-500">Multi-Agent AI</p>
                   </div>
                 </div>
               </div>
               <div className="flex items-center space-x-2 text-xs">
-                <div className="px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded border border-emerald-500/30 flex items-center space-x-1">
-                  <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
+                <div className="px-2 py-1 bg-emerald-50 text-emerald-700 rounded-md border border-emerald-200 flex items-center space-x-1">
+                  <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
                   <span>4 Active</span>
                 </div>
-                <div className="px-2 py-1 bg-slate-700/50 text-slate-400 rounded border border-slate-600/50 text-xs">
+                <div className="px-2 py-1 bg-slate-50 text-slate-600 rounded-md border border-slate-200 text-xs">
                   Orchestration
                 </div>
               </div>
@@ -197,32 +187,32 @@ export default function MultiAgentChat() {
                   onClick={() => handleAgentChange(idx)}
                   className={`w-full transition-all duration-300 ${
                     idx === activeAgent 
-                      ? 'scale-100' 
-                      : 'scale-95 opacity-60 hover:opacity-100'
+                      ? '' 
+                      : 'opacity-80 hover:opacity-100'
                   }`}
                 >
-                  <div className={`bg-slate-800/50 backdrop-blur-xl rounded-xl p-3 border-2 ${
+                  <div className={`rounded-xl p-3 border transition-colors ${
                     idx === activeAgent 
-                      ? `${agent.borderColor} shadow-xl` 
-                      : 'border-slate-700/30'
+                      ? 'ring-2 ring-teal-500 bg-teal-50 border-transparent' 
+                      : 'bg-white border-slate-200 hover:bg-slate-50'
                   }`}>
                     <div className="flex items-center space-x-2 mb-2">
-                      <div className={`w-10 h-10 bg-gradient-to-br ${agent.gradient} rounded-lg flex items-center justify-center shadow-lg flex-shrink-0`}>
+                      <div className={`w-10 h-10 ${agent.chip} rounded-lg flex items-center justify-center flex-shrink-0`}>
                         <agent.icon className="w-5 h-5" />
                       </div>
                       <div className="text-left flex-1 min-w-0">
-                        <h3 className="font-bold text-xs truncate">{agent.name}</h3>
-                        <p className="text-xs text-slate-400 truncate">{agent.description}</p>
+                        <h3 className="font-semibold text-sm text-slate-900 truncate">{agent.name}</h3>
+                        <p className="text-xs text-slate-500 truncate">{agent.description}</p>
                       </div>
                     </div>
                     
                     <div className="flex items-center justify-between text-xs">
-                      <span className={`px-2 py-0.5 ${agent.accentColor} bg-slate-900/50 rounded border ${agent.borderColor}/30`}>
+                      <span className={`px-2 py-0.5 ${agent.accentColor} bg-white rounded-md border ${agent.borderColor}`}>
                         {agent.badge}
                       </span>
                       <div className="flex items-center space-x-1">
                         <Zap className={`w-3 h-3 ${agent.accentColor}`} />
-                        <span className="text-slate-400 text-xs">{messages[idx].length}</span>
+                        <span className="text-slate-500 text-xs">{messages[idx].length}</span>
                       </div>
                     </div>
                   </div>
@@ -233,11 +223,11 @@ export default function MultiAgentChat() {
         </aside>
 
         {/* Vertical Slider - Separate from cards */}
-        <div className="w-12 bg-slate-900/20 backdrop-blur-xl border-r border-slate-700/50 flex items-center justify-center relative">
+        <div className="w-12 bg-white border-r border-slate-200 flex items-center justify-center relative">
           {/* Track Line */}
-          <div className="absolute w-0.5 h-3/4 bg-slate-700/50 rounded-full">
+          <div className="absolute w-0.5 h-3/4 bg-slate-200 rounded-full">
             <div 
-              className={`w-0.5 bg-gradient-to-b ${currentAgent.gradient} rounded-full transition-all duration-700`}
+              className="w-0.5 bg-teal-500 rounded-full transition-all duration-700"
               style={{ height: `${((activeAgent + 1) / 4) * 100}%` }}
             />
           </div>
@@ -250,8 +240,8 @@ export default function MultiAgentChat() {
                 onClick={() => handleAgentChange(idx)}
                 className={`w-3 h-3 rounded-full transition-all duration-300 ${
                   idx === activeAgent 
-                    ? `bg-gradient-to-br ${agent.gradient} scale-150 shadow-lg` 
-                    : 'bg-slate-600 scale-100 hover:scale-125'
+                    ? 'bg-teal-600 ring-4 ring-teal-100 scale-125' 
+                    : 'bg-slate-300 scale-100 hover:scale-125 hover:bg-slate-400'
                 }`}
               />
             ))}
@@ -264,8 +254,8 @@ export default function MultiAgentChat() {
               disabled={activeAgent === 0}
               className={`p-1.5 rounded-lg transition-all ${
                 activeAgent === 0 
-                  ? 'bg-slate-800/30 text-slate-600 cursor-not-allowed' 
-                  : 'bg-slate-800/50 hover:bg-slate-700 text-white'
+                  ? 'bg-slate-50 text-slate-300 cursor-not-allowed' 
+                  : 'bg-white border border-slate-200 hover:bg-slate-100 text-slate-600'
               }`}
             >
               <ChevronUp className="w-4 h-4" />
@@ -275,8 +265,8 @@ export default function MultiAgentChat() {
               disabled={activeAgent === 3}
               className={`p-1.5 rounded-lg transition-all ${
                 activeAgent === 3 
-                  ? 'bg-slate-800/30 text-slate-600 cursor-not-allowed' 
-                  : 'bg-slate-800/50 hover:bg-slate-700 text-white'
+                  ? 'bg-slate-50 text-slate-300 cursor-not-allowed' 
+                  : 'bg-white border border-slate-200 hover:bg-slate-100 text-slate-600'
               }`}
             >
               <ChevronDown className="w-4 h-4" />
@@ -288,26 +278,26 @@ export default function MultiAgentChat() {
         <main className="flex-1 flex flex-col min-w-0">
           
           {/* Agent Header - Compact */}
-          <header className={`bg-slate-900/30 backdrop-blur-2xl border-b border-slate-700/50 px-4 py-3 transition-all duration-500 ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
+          <header className={`bg-white/90 border-b border-slate-200 px-4 py-3 transition-all duration-500 ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3 flex-1 min-w-0">
-                <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-2 hover:bg-slate-800/50 rounded-lg transition-all lg:hidden">
+                <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-all lg:hidden">
                   {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                 </button>
-                <div className={`w-12 h-12 bg-gradient-to-br ${currentAgent.gradient} rounded-xl flex items-center justify-center shadow-xl flex-shrink-0`}>
+                <div className={`w-12 h-12 ${currentAgent.chip} rounded-xl flex items-center justify-center flex-shrink-0`}>
                   <currentAgent.icon className="w-6 h-6" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-xl font-bold truncate">{currentAgent.name}</h2>
-                  <p className="text-slate-400 text-xs truncate">{currentAgent.description}</p>
+                  <h2 className="text-xl font-semibold text-slate-900 truncate">{currentAgent.name}</h2>
+                  <p className="text-slate-500 text-xs truncate">{currentAgent.description}</p>
                 </div>
               </div>
 
               <div className="flex items-center space-x-2 flex-shrink-0">
-                <div className={`px-3 py-1.5 bg-gradient-to-r ${currentAgent.gradient} rounded-lg text-xs font-medium shadow-lg`}>
+                <div className={`px-3 py-1.5 ${currentAgent.chip} rounded-lg text-xs font-medium`}>
                   #{activeAgent + 1}
                 </div>
-                <button onClick={() => window.location.href = '/dashboard'} className="px-3 py-1.5 bg-slate-800/50 hover:bg-slate-800 rounded-lg text-xs transition-all hidden sm:block">
+                <button onClick={() => window.location.href = '/dashboard'} className="px-3 py-1.5 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-medium transition-colors hidden sm:block">
                   Dashboard
                 </button>
               </div>
@@ -319,48 +309,48 @@ export default function MultiAgentChat() {
             {messages[activeAgent].length === 0 ? (
               <div className="flex items-center justify-center h-full">
                 <div className="text-center space-y-3 max-w-md px-4">
-                  <div className={`w-16 h-16 bg-gradient-to-br ${currentAgent.gradient} rounded-2xl flex items-center justify-center mx-auto shadow-xl`}>
+                  <div className={`w-16 h-16 ${currentAgent.chip} rounded-2xl flex items-center justify-center mx-auto`}>
                     <currentAgent.icon className="w-8 h-8" />
                   </div>
-                  <h3 className="text-xl font-bold">Start Conversation</h3>
-                  <p className="text-slate-400 text-sm">Ask me anything about {currentAgent.description.toLowerCase()}</p>
+                  <h3 className="text-xl font-semibold text-slate-900">Start Conversation</h3>
+                  <p className="text-slate-500 text-sm">Ask me anything about {currentAgent.description.toLowerCase()}</p>
                   <div className="grid grid-cols-1 gap-2 mt-4">
                     {activeAgent === 0 && (
                       <>
-                        <button onClick={() => setInput("What are the symptoms of diabetes?")} className="px-3 py-2 bg-slate-800/50 hover:bg-slate-800 rounded-lg text-xs text-left transition-all">
+                        <button onClick={() => setInput("What are the symptoms of diabetes?")} className="px-3 py-2 bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-teal-50 rounded-lg text-xs text-left transition-colors">
                           "What are the symptoms of diabetes?"
                         </button>
-                        <button onClick={() => setInput("Explain cardiovascular disease")} className="px-3 py-2 bg-slate-800/50 hover:bg-slate-800 rounded-lg text-xs text-left transition-all">
+                        <button onClick={() => setInput("Explain cardiovascular disease")} className="px-3 py-2 bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-teal-50 rounded-lg text-xs text-left transition-colors">
                           "Explain cardiovascular disease"
                         </button>
                       </>
                     )}
                     {activeAgent === 1 && (
                       <>
-                        <button onClick={() => setInput("Track my blood pressure")} className="px-3 py-2 bg-slate-800/50 hover:bg-slate-800 rounded-lg text-xs text-left transition-all">
+                        <button onClick={() => setInput("Track my blood pressure")} className="px-3 py-2 bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-teal-50 rounded-lg text-xs text-left transition-colors">
                           "Track my blood pressure"
                         </button>
-                        <button onClick={() => setInput("Show my health trends")} className="px-3 py-2 bg-slate-800/50 hover:bg-slate-800 rounded-lg text-xs text-left transition-all">
+                        <button onClick={() => setInput("Show my health trends")} className="px-3 py-2 bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-teal-50 rounded-lg text-xs text-left transition-colors">
                           "Show my health trends"
                         </button>
                       </>
                     )}
                     {activeAgent === 2 && (
                       <>
-                        <button onClick={() => setInput("What are side effects of aspirin?")} className="px-3 py-2 bg-slate-800/50 hover:bg-slate-800 rounded-lg text-xs text-left transition-all">
+                        <button onClick={() => setInput("What are side effects of aspirin?")} className="px-3 py-2 bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-teal-50 rounded-lg text-xs text-left transition-colors">
                           "What are side effects of aspirin?"
                         </button>
-                        <button onClick={() => setInput("Check drug interactions")} className="px-3 py-2 bg-slate-800/50 hover:bg-slate-800 rounded-lg text-xs text-left transition-all">
+                        <button onClick={() => setInput("Check drug interactions")} className="px-3 py-2 bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-teal-50 rounded-lg text-xs text-left transition-colors">
                           "Check drug interactions"
                         </button>
                       </>
                     )}
                     {activeAgent === 3 && (
                       <>
-                        <button onClick={() => setInput("I have chest pain")} className="px-3 py-2 bg-slate-800/50 hover:bg-slate-800 rounded-lg text-xs text-left transition-all">
+                        <button onClick={() => setInput("I have chest pain")} className="px-3 py-2 bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-teal-50 rounded-lg text-xs text-left transition-colors">
                           "I have chest pain"
                         </button>
-                        <button onClick={() => setInput("Severe headache assessment")} className="px-3 py-2 bg-slate-800/50 hover:bg-slate-800 rounded-lg text-xs text-left transition-all">
+                        <button onClick={() => setInput("Severe headache assessment")} className="px-3 py-2 bg-white border border-slate-200 text-slate-700 hover:border-teal-300 hover:bg-teal-50 rounded-lg text-xs text-left transition-colors">
                           "Severe headache assessment"
                         </button>
                       </>
@@ -375,18 +365,18 @@ export default function MultiAgentChat() {
                     <div className={`flex items-start space-x-2 max-w-[80%] ${msg.role === 'user' ? 'flex-row-reverse space-x-reverse' : ''}`}>
                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
                         msg.role === 'user' 
-                          ? 'bg-gradient-to-br from-slate-700 to-slate-800' 
-                          : `bg-gradient-to-br ${currentAgent.gradient}`
+                          ? 'bg-slate-200 text-slate-600' 
+                          : currentAgent.chip
                       }`}>
                         {msg.role === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
                       </div>
                       <div className={`flex-1 ${msg.role === 'user' ? 'items-end' : 'items-start'} flex flex-col min-w-0`}>
                         <div className={`px-3 py-2 rounded-xl ${
                           msg.role === 'user' 
-                            ? 'bg-slate-800/70 backdrop-blur-xl' 
+                            ? 'bg-teal-600 text-white shadow-sm' 
                             : msg.role === 'error'
-                            ? 'bg-red-900/30 backdrop-blur-xl border border-red-500/30'
-                            : 'bg-slate-900/50 backdrop-blur-xl border border-slate-700/50'
+                            ? 'bg-red-50 border border-red-200 text-red-700'
+                            : 'bg-white border border-slate-200 text-slate-800 shadow-sm'
                         }`}>
                           <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{msg.content}</p>
                         </div>
@@ -403,7 +393,7 @@ export default function MultiAgentChat() {
           </div>
 
           {/* Input Area - Compact */}
-          <div className="bg-slate-900/30 backdrop-blur-2xl border-t border-slate-700/50 px-4 py-3">
+          <div className="bg-white border-t border-slate-200 px-4 py-3">
             <div className="flex items-end space-x-2">
               <div className="flex-1 relative">
                 <textarea
@@ -417,14 +407,14 @@ export default function MultiAgentChat() {
                   }}
                   placeholder={`Ask ${currentAgent.name}...`}
                   rows="2"
-                  className="w-full px-3 py-2 bg-slate-800/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-900 transition-all resize-none text-sm text-white placeholder-slate-500"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all resize-none text-sm"
                   disabled={loading}
                 />
               </div>
               <button
                 onClick={handleSendMessage}
                 disabled={!input.trim() || loading}
-                className={`px-4 py-2 bg-gradient-to-r ${currentAgent.gradient} hover:opacity-90 rounded-xl font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2 shadow-lg h-[52px] flex-shrink-0`}
+                className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-medium shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2 h-[52px] flex-shrink-0"
               >
                 {loading ? (
                   <Loader className="w-4 h-4 animate-spin" />

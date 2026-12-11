@@ -307,7 +307,7 @@ export default function MedicationEntryForm() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
       <div className="max-w-4xl mx-auto p-6 space-y-6">
 
         {/* Header */}
@@ -316,15 +316,15 @@ export default function MedicationEntryForm() {
             <button
               onClick={() => navigate(isEditing ? "/medications" : "/dashboard")}
               aria-label="Back"
-              className="p-3 hover:bg-slate-800/50 rounded-xl transition-all group"
+              className="p-3 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl shadow-sm transition-colors group"
             >
               <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
             </button>
             <div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-orange-400 to-rose-400 bg-clip-text text-transparent">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
                 {isEditing ? "Edit Medication" : "Add New Medication"}
               </h1>
-              <p className="text-slate-400">
+              <p className="text-slate-500">
                 {isEditing ? "Change the schedule or details. The dose history is kept." : "Create a new medication schedule"}
               </p>
             </div>
@@ -334,10 +334,10 @@ export default function MedicationEntryForm() {
           <div className={`flex gap-2 mb-6 ${isEditing ? 'hidden' : ''}`}>
             <button
               onClick={() => setMode("single")}
-              className={`px-4 py-2 rounded-lg font-semibold transition ${
+              className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                 mode === "single"
-                  ? "bg-gradient-to-r from-orange-500 to-rose-500 text-white"
-                  : "bg-slate-800 text-slate-400 hover:text-white"
+                  ? "bg-teal-600 text-white shadow-sm"
+                  : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"
               }`}
             >
               Single Entry
@@ -345,10 +345,10 @@ export default function MedicationEntryForm() {
 
             <button
               onClick={() => setMode("bulk")}
-              className={`px-4 py-2 rounded-lg font-semibold transition ${
+              className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                 mode === "bulk"
-                  ? "bg-gradient-to-r from-orange-500 to-rose-500 text-white"
-                  : "bg-slate-800 text-slate-400 hover:text-white"
+                  ? "bg-teal-600 text-white shadow-sm"
+                  : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"
               }`}
             >
               Bulk Add (AI)
@@ -356,8 +356,8 @@ export default function MedicationEntryForm() {
           </div>
 
           <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 bg-gradient-to-br from-orange-500/20 to-rose-500/20 rounded-xl flex items-center justify-center">
-              <Pill className="w-6 h-6 text-orange-400" />
+            <div className="w-12 h-12 bg-teal-50 rounded-xl flex items-center justify-center">
+              <Pill className="w-6 h-6 text-teal-600" />
             </div>
           </div>
         </header>
@@ -369,34 +369,34 @@ export default function MedicationEntryForm() {
           </div>
         )}
         {isEditing && editError && (
-          <div role="alert" className="bg-red-500/15 border border-red-500/40 text-red-200 rounded-xl px-4 py-3">
+          <div role="alert" className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3">
             {editError}
           </div>
         )}
 
         {/* Main Form Card */}
         {activeMode === "single" && !(isEditing && (editLoading || editError)) && (
-        <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-8 border border-slate-800 space-y-8">
+        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-8">
 
 
           {/* Pill Name */}
           <div>
-            <label className="flex items-center gap-2 text-purple-200 font-semibold mb-2">
+            <label className="flex items-center gap-2 text-sm font-medium text-slate-700 mb-2">
               <Pill size={18} />
-              Pill Name <span className="text-pink-400">*</span>
+              Pill Name <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
               value={medication.pillName}
               onChange={e => handleInputChange('pillName', e.target.value)}
               placeholder="e.g., Aspirin, Metformin"
-              className="w-full px-4 py-3 bg-gray-700 bg-opacity-50 border border-purple-500 border-opacity-30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+              className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition"
             />
           </div>
 
           {/* Description */}
           <div>
-            <label className="block text-purple-200 font-semibold mb-2">
+            <label className="block text-sm font-medium text-slate-700 mb-2">
               Description
             </label>
             <textarea
@@ -404,19 +404,19 @@ export default function MedicationEntryForm() {
               onChange={e => handleInputChange('pillDescription', e.target.value)}
               rows={3}
               placeholder="Notes about this medication..."
-              className="w-full px-4 py-3 bg-gray-700 bg-opacity-50 border border-purple-500 border-opacity-30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition resize-none"
+              className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition resize-none"
             />
 
             {/* 🌐 Translation Preview */}
             {medication.pillDescription && medication.pillDescription.trim().length > 0 && (
               <div className="mt-3 space-y-2">
-                <div className="flex items-center gap-2 text-cyan-400 text-sm">
+                <div className="flex items-center gap-2 text-sky-700 text-sm">
                   <Languages className="w-4 h-4" />
                   <span className="font-medium">Translation Preview</span>
                   {isTranslating && (
                     <div className="flex items-center gap-1">
                       <Loader size="sm" color="blue" />
-                      <span className="text-xs text-slate-400">translating...</span>
+                      <span className="text-xs text-slate-500">translating...</span>
                     </div>
                   )}
                 </div>
@@ -424,15 +424,15 @@ export default function MedicationEntryForm() {
                   {supportedLanguages.filter(l => l.code !== 'en').map(lang => (
                     <div
                       key={lang.code}
-                      className="bg-slate-800/50 rounded-lg p-3 border border-cyan-500/20"
+                      className="bg-sky-50 rounded-xl p-3 border border-sky-200"
                     >
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="text-xs font-medium text-cyan-400">{lang.nativeName}</span>
+                        <span className="text-xs font-medium text-sky-700">{lang.nativeName}</span>
                         <span className="text-xs text-slate-500">({lang.code.toUpperCase()})</span>
                       </div>
-                      <div className="text-sm text-slate-300">
+                      <div className="text-sm text-slate-700">
                         {isTranslating ? (
-                          <div className="h-4 w-24 bg-slate-700 rounded animate-pulse"></div>
+                          <div className="h-4 w-24 bg-slate-200 rounded animate-pulse"></div>
                         ) : (
                           typeof translationPreviews[lang.code] === 'object'
                             ? (translationPreviews[lang.code]?.translatedText || medication.pillDescription)
@@ -452,7 +452,7 @@ export default function MedicationEntryForm() {
           {/* Dosage Amount & Frequency */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-purple-200 font-semibold mb-2">
+              <label className="block text-sm font-medium text-slate-700 mb-2">
                 Dosage Amount
               </label>
               <input
@@ -460,11 +460,11 @@ export default function MedicationEntryForm() {
                 value={medication.dosageAmount}
                 onChange={e => handleInputChange('dosageAmount', e.target.value)}
                 placeholder="e.g., 500mg, 2 tablets"
-                className="w-full px-4 py-3 bg-gray-700 bg-opacity-50 border border-purple-500 border-opacity-30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+                className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition"
               />
             </div>
             <div>
-              <label className="block text-purple-200 font-semibold mb-2">
+              <label className="block text-sm font-medium text-slate-700 mb-2">
                 Frequency
               </label>
               <input
@@ -472,25 +472,25 @@ export default function MedicationEntryForm() {
                 value={medication.frequency}
                 onChange={e => handleInputChange('frequency', e.target.value)}
                 placeholder="e.g., 2 times a day"
-                className="w-full px-4 py-3 bg-gray-700 bg-opacity-50 border border-purple-500 border-opacity-30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+                className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition"
               />
             </div>
           </div>
 
           {/* Days Selection */}
           <div>
-            <label className="flex items-center gap-2 text-purple-200 font-semibold mb-3">
+            <label className="flex items-center gap-2 text-sm font-medium text-slate-700 mb-3">
               <Calendar size={18} />
-              Select Days <span className="text-pink-400">*</span>
+              Select Days <span className="text-red-500">*</span>
             </label>
             <div className="flex flex-wrap gap-2">
               {weekDays.map(day => (
                 <button
                   key={day}
                   onClick={() => handleDayToggle(day)}
-                  className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${medication.dosageDays.includes(day)
-                      ? 'bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow-lg shadow-pink-500/50 scale-105'
-                      : 'bg-gray-700 bg-opacity-50 text-purple-300 hover:bg-opacity-70'
+                  className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors duration-200 ${medication.dosageDays.includes(day)
+                      ? 'bg-teal-600 text-white shadow-sm'
+                      : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
                     }`}
                 >
                   {day.slice(0, 3)}
@@ -501,38 +501,38 @@ export default function MedicationEntryForm() {
 
           {/* Dosage Times */}
           <div>
-            <label className="flex items-center gap-2 text-purple-200 font-semibold mb-3">
+            <label className="flex items-center gap-2 text-sm font-medium text-slate-700 mb-3">
               <Clock size={18} />
-              Dosage Times <span className="text-pink-400">*</span>
+              Dosage Times <span className="text-red-500">*</span>
             </label>
 
-            <div className="bg-gray-700 bg-opacity-30 rounded-lg p-4 mb-4 space-y-4">
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-4 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-purple-200 text-sm mb-1">Time</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Time</label>
                   <input
                     type="time"
                     value={currentTime.time}
                     onChange={e => setCurrentTime(prev => ({ ...prev, time: e.target.value }))}
-                    className="w-full px-3 py-2 bg-gray-800 border border-purple-500 border-opacity-30 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full px-3 py-2 bg-white border border-slate-300 text-slate-900 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                   />
                 </div>
                 <div>
-                  <label className="block text-purple-200 text-sm mb-1">Remind Before</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Remind Before</label>
                   <select
                     value={currentTime.remindBefore}
                     onChange={e => setCurrentTime(prev => ({ ...prev, remindBefore: e.target.value }))}
-                    className="w-full px-3 py-2 bg-gray-800 border border-purple-500 border-opacity-30 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full px-3 py-2 bg-white border border-slate-300 text-slate-900 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                   >
                     {reminderOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-purple-200 text-sm mb-1">Remind After</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Remind After</label>
                   <select
                     value={currentTime.remindAfter}
                     onChange={e => setCurrentTime(prev => ({ ...prev, remindAfter: e.target.value }))}
-                    className="w-full px-3 py-2 bg-gray-800 border border-purple-500 border-opacity-30 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full px-3 py-2 bg-white border border-slate-300 text-slate-900 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                   >
                     {reminderOptions.map(opt => <option key={opt} value={opt}>{opt}</option>)}
                   </select>
@@ -541,7 +541,7 @@ export default function MedicationEntryForm() {
 
               <button
                 onClick={addDosageTime}
-                className="w-full py-2 bg-gradient-to-r from-pink-500 to-purple-600 text-white font-semibold rounded-lg flex items-center justify-center gap-2 hover:from-pink-600 hover:to-purple-700 transition-all shadow-lg"
+                className="w-full py-2.5 bg-white border border-teal-300 text-teal-700 font-medium rounded-xl flex items-center justify-center gap-2 hover:bg-teal-50 transition-colors"
               >
                 <Plus size={20} /> Add Time
               </button>
@@ -552,15 +552,15 @@ export default function MedicationEntryForm() {
                 {medication.dosageTimes.map((time, index) => (
                   <div
                     key={index}
-                    className="bg-gray-700 bg-opacity-40 rounded-lg p-4 flex items-center justify-between gap-4"
+                    className="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between gap-4"
                   >
-                    <div className="text-purple-200">
-                      <span className="font-semibold text-white">{time.time}</span>
+                    <div className="text-slate-600">
+                      <span className="font-semibold text-slate-900">{time.time}</span>
                       <span className="text-sm ml-3">Before: {time.remindBefore} | After: {time.remindAfter}</span>
                     </div>
                     <button
                       onClick={() => removeDosageTime(index)}
-                      className="text-red-400 hover:text-red-300 hover:bg-red-500 hover:bg-opacity-20 p-2 rounded-lg transition"
+                      className="text-red-600 hover:bg-red-50 p-2 rounded-lg transition-colors"
                     >
                       <Trash2 size={18} />
                     </button>
@@ -573,32 +573,32 @@ export default function MedicationEntryForm() {
           {/* Start & End Dates */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-purple-200 font-semibold mb-2">
-                Start Date <span className="text-pink-400">*</span>
+              <label className="block text-sm font-medium text-slate-700 mb-2">
+                Start Date <span className="text-red-500">*</span>
               </label>
               <input
                 type="date"
                 value={medication.startDate}
                 onChange={e => handleInputChange('startDate', e.target.value)}
-                className="w-full px-4 py-3 bg-gray-700 bg-opacity-50 border border-purple-500 border-opacity-30 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
               />
             </div>
             <div>
-              <label className="block text-purple-200 font-semibold mb-2">
+              <label className="block text-sm font-medium text-slate-700 mb-2">
                 End Date (Optional)
               </label>
               <input
                 type="date"
                 value={medication.endDate}
                 onChange={e => handleInputChange('endDate', e.target.value)}
-                className="w-full px-4 py-3 bg-gray-700 bg-opacity-50 border border-purple-500 border-opacity-30 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
               />
             </div>
           </div>
 
           {/* Caregiver report interval */}
           <div>
-            <label htmlFor="caregiverReportDays" className="block text-purple-200 font-semibold mb-2">
+            <label htmlFor="caregiverReportDays" className="block text-sm font-medium text-slate-700 mb-2">
               Caregiver report every (days)
             </label>
             <input
@@ -609,9 +609,9 @@ export default function MedicationEntryForm() {
               step={1}
               value={medication.caregiverReportDays ?? 7}
               onChange={e => handleInputChange('caregiverReportDays', e.target.value)}
-              className="w-full md:w-1/2 px-4 py-3 bg-gray-700 bg-opacity-50 border border-purple-500 border-opacity-30 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full md:w-1/2 px-4 py-3 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
             />
-            <p className="text-slate-400 text-sm mt-2">
+            <p className="text-slate-500 text-sm mt-2">
               How often your caregiver gets an email with the doses taken, skipped and missed for this medicine.
               The default is 7 days. Nothing is sent unless you added a caregiver and agreed to share
               (at sign up, or under Settings).
@@ -620,7 +620,7 @@ export default function MedicationEntryForm() {
 
           {/* Doses in stock */}
           <div>
-            <label htmlFor="stockCount" className="block text-purple-200 font-semibold mb-2">
+            <label htmlFor="stockCount" className="block text-sm font-medium text-slate-700 mb-2">
               Doses in stock (optional)
             </label>
             <input
@@ -632,9 +632,9 @@ export default function MedicationEntryForm() {
               value={medication.stockCount ?? ""}
               onChange={e => handleInputChange('stockCount', e.target.value)}
               placeholder="e.g., 30"
-              className="w-full md:w-1/2 px-4 py-3 bg-gray-700 bg-opacity-50 border border-purple-500 border-opacity-30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full md:w-1/2 px-4 py-3 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
             />
-            <p className="text-slate-400 text-sm mt-2">
+            <p className="text-slate-500 text-sm mt-2">
               How many doses you have now. Each dose you mark as taken uses one, and you get a refill
               reminder 5 days before they run out. Leave it empty if you do not want stock tracked.
             </p>
@@ -645,10 +645,10 @@ export default function MedicationEntryForm() {
             <button
             onClick={handleSubmit}
             disabled={isSubmitting}
-            className={`flex-1 py-4 font-bold text-lg rounded-lg flex items-center justify-center gap-2 transition-all shadow-lg ${
+            className={`flex-1 py-3.5 font-semibold text-base text-white rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 ${
               isSubmitting
-                ? "bg-gray-600 cursor-not-allowed"
-                : "bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 shadow-green-500/50"
+                ? "bg-teal-600 opacity-50 cursor-not-allowed"
+                : "bg-teal-600 hover:bg-teal-700"
             }`}
           >
             <Check size={24} />
@@ -659,14 +659,14 @@ export default function MedicationEntryForm() {
             {isEditing ? (
               <button
                 onClick={() => navigate('/medications')}
-                className="px-8 py-4 bg-gray-700 bg-opacity-50 text-purple-200 font-semibold rounded-lg hover:bg-opacity-70 transition"
+                className="px-8 py-3.5 bg-white border border-slate-300 text-slate-700 font-medium rounded-xl hover:bg-slate-50 transition-colors"
               >
                 Cancel
               </button>
             ) : (
               <button
                 onClick={resetForm}
-                className="px-8 py-4 bg-gray-700 bg-opacity-50 text-purple-200 font-semibold rounded-lg hover:bg-opacity-70 transition"
+                className="px-8 py-3.5 bg-white border border-slate-300 text-slate-700 font-medium rounded-xl hover:bg-slate-50 transition-colors"
               >
                 Reset
               </button>
@@ -676,7 +676,7 @@ export default function MedicationEntryForm() {
         )}
 
         {activeMode === "bulk" && (
-          <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-8 border border-slate-800">
+          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
             <BulkMedicineInput />
           </div>
         )}
@@ -684,24 +684,24 @@ export default function MedicationEntryForm() {
 
         {/* JSON Preview */}
         {showJson && (
-          <div className="mt-8 bg-gray-900 rounded-2xl p-6 border border-purple-500 border-opacity-20">
+          <div className="mt-8 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-bold text-green-400">✨ Final Medication Object</h3>
+              <h3 className="text-lg font-semibold text-slate-900">✨ Final Medication Object</h3>
               <button
                 onClick={() => {
                   navigator.clipboard.writeText(JSON.stringify(getFinalObject(), null, 2));
                   alert("Copied!");
                 }}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition"
+                className="px-4 py-2 bg-teal-600 text-white font-medium rounded-xl hover:bg-teal-700 transition-colors shadow-sm"
               >
                 Copy JSON
               </button>
             </div>
-            <pre className="text-green-300 text-sm overflow-x-auto bg-black bg-opacity-50 p-4 rounded-lg">
+            <pre className="text-slate-800 text-sm overflow-x-auto bg-slate-50 border border-slate-200 p-4 rounded-xl">
               {JSON.stringify(getFinalObject(), null, 2)}
             </pre>
-            <div className="mt-4 p-4 bg-yellow-500 bg-opacity-10 border border-yellow-500 border-opacity-30 rounded-lg">
-              <p className="text-yellow-300 text-sm">
+            <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+              <p className="text-amber-700 text-sm">
                 📝 <strong>Ready to use!</strong> Copy this object and send it to backend/context.
               </p>
             </div>

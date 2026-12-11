@@ -67,34 +67,34 @@ const NotificationToast = ({ notification, onRemove }) => {
   const getIcon = () => {
     switch (notification.type) {
       case 'before':
-        return <Clock className="w-5 h-5 text-cyan-400" />;
+        return <Clock className="w-5 h-5 text-sky-600" />;
       case 'onTime':
-        return <Bell className="w-5 h-5 text-orange-400" />;
+        return <Bell className="w-5 h-5 text-amber-600" />;
       case 'after':
-        return <AlertCircle className="w-5 h-5 text-red-400" />;
+        return <AlertCircle className="w-5 h-5 text-red-600" />;
       case 'snooze':
-        return <Clock className="w-5 h-5 text-violet-400" />;
+        return <Clock className="w-5 h-5 text-violet-600" />;
       case 'test':
-        return <Sparkles className="w-5 h-5 text-purple-400" />;
+        return <Sparkles className="w-5 h-5 text-violet-600" />;
       default:
-        return <Pill className="w-5 h-5 text-blue-400" />;
+        return <Pill className="w-5 h-5 text-teal-600" />;
     }
   };
 
   const getColorClasses = () => {
     switch (notification.type) {
       case 'before':
-        return 'border-cyan-500/50 bg-cyan-500/10';
+        return 'border-l-sky-500';
       case 'onTime':
-        return 'border-orange-500/50 bg-orange-500/10';
+        return 'border-l-amber-500';
       case 'after':
-        return 'border-red-500/50 bg-red-500/10';
+        return 'border-l-red-500';
       case 'snooze':
-        return 'border-violet-500/50 bg-violet-500/10';
+        return 'border-l-violet-500';
       case 'test':
-        return 'border-purple-500/50 bg-purple-500/10';
+        return 'border-l-violet-500';
       default:
-        return 'border-blue-500/50 bg-blue-500/10';
+        return 'border-l-teal-500';
     }
   };
 
@@ -108,7 +108,7 @@ const NotificationToast = ({ notification, onRemove }) => {
     >
       <div
         className={`
-          rounded-xl border backdrop-blur-xl p-4 shadow-2xl
+          rounded-xl bg-white border border-slate-200 border-l-4 p-4 shadow-lg
           ${getColorClasses()}
         `}
       >
@@ -120,13 +120,13 @@ const NotificationToast = ({ notification, onRemove }) => {
 
           {/* Content */}
           <div className="flex-1 min-w-0">
-            <h4 className="text-sm font-semibold text-white mb-1">
+            <h4 className="text-sm font-semibold text-slate-900 mb-1">
               {notification.title}
             </h4>
-            <p className="text-sm text-slate-300 leading-relaxed">
+            <p className="text-sm text-slate-600 leading-relaxed">
               {notification.message}
             </p>
-            <p className="text-xs text-slate-400 mt-2">
+            <p className="text-xs text-slate-500 mt-2">
               {new Date(notification.timestamp).toLocaleTimeString()}
             </p>
 
@@ -136,13 +136,13 @@ const NotificationToast = ({ notification, onRemove }) => {
                 type="button"
                 onClick={handleSnooze}
                 disabled={snoozeState === 'busy'}
-                className="mt-2 px-3 py-1 rounded-lg text-xs font-medium bg-white/10 border border-white/20 text-white hover:bg-white/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="mt-2 px-3 py-1 rounded-lg text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {snoozeState === 'busy' ? 'Snoozing...' : `Snooze ${SNOOZE_MINUTES} min`}
               </button>
             )}
             {snoozeMessage && (
-              <p role="status" className={`text-xs mt-2 ${snoozeState === 'failed' ? 'text-red-300' : 'text-emerald-300'}`}>
+              <p role="status" className={`text-xs mt-2 ${snoozeState === 'failed' ? 'text-red-600' : 'text-emerald-600'}`}>
                 {snoozeMessage}
               </p>
             )}
@@ -151,7 +151,7 @@ const NotificationToast = ({ notification, onRemove }) => {
           {/* Close button */}
           <button
             onClick={handleClose}
-            className="flex-shrink-0 text-slate-400 hover:text-white transition-colors p-1 hover:bg-white/10 rounded-lg"
+            className="flex-shrink-0 text-slate-400 hover:text-slate-700 transition-colors p-1 hover:bg-slate-100 rounded-lg"
           >
             <X className="w-4 h-4" />
           </button>
