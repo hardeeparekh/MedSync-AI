@@ -4,14 +4,16 @@ import { useNavigate } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
 import { Pill, Heart, Clock, TrendingUp, Sparkles, ArrowRight, Shield, Zap } from 'lucide-react';
 
+const EMPTY_FORM = {
+  name: "", email: "", password: "",
+  // Optional: the person who gets the medication summary emails
+  caregiverName: "", caregiverEmail: "", caregiverConsent: false,
+};
+
 export default function LandingPage() {
   const [isLogin, setIsLogin] = useState(true);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [form, setForm] = useState({
-    name: "", email: "", password: "",
-    // Optional: the person who gets the medication summary emails
-    caregiverName: "", caregiverEmail: "", caregiverConsent: false,
-  });
+  const [form, setForm] = useState(EMPTY_FORM);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -91,7 +93,7 @@ export default function LandingPage() {
     const handleSignupSubmit = async (e) => {
     e.preventDefault();
     // A caregiver email is only stored together with consent to share.
-    if (form.caregiverEmail.trim() && !form.caregiverConsent) {
+    if ((form.caregiverEmail || "").trim() && !form.caregiverConsent) {
       alert("Please tick the box to agree to share your medication summary with your caregiver, or clear the caregiver email.");
       return;
     }
@@ -199,7 +201,7 @@ export default function LandingPage() {
               <button
                 onClick={() => {
                   setIsLogin(true);
-                  setForm({ name: "", email: "", password: "" });
+                  setForm(EMPTY_FORM);
                 }}
                 className={`flex-1 px-6 py-4 text-sm font-medium transition-all ${
                   isLogin
@@ -212,7 +214,7 @@ export default function LandingPage() {
               <button
                 onClick={() => {
                   setIsLogin(false);
-                  setForm({ name: "", email: "", password: "" });
+                  setForm(EMPTY_FORM);
                 }}
                 className={`flex-1 px-6 py-4 text-sm font-medium transition-all ${
                   !isLogin

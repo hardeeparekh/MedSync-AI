@@ -1,27 +1,37 @@
 import { API_BASE_URL } from "../config.js";
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { GoogleLogin } from '@react-oauth/google';
 import OTPInput from "../components/OTPInput";
 
 export default function Signup() {
+  const [searchParams] = useSearchParams();
+  const initialEmail = (searchParams.get("email") || "").trim();
+
   const [form, setForm] = useState({
     name: "",
-    email: "",
+    email: initialEmail,
     password: "",
     // Optional: the person who receives the medication summary emails
     caregiverName: "",
     caregiverEmail: "",
     caregiverConsent: false,
   });
-  const [step, setStep] = useState(1); // 1: Info, 2: OTP
+  const [step, setStep] = useState(initialEmail ? 2 : 1); // 1: Info, 2: OTP
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [resendTimer, setResendTimer] = useState(0);
   const navigate = useNavigate();
 
-  const [backupCodes, setBackupCodes] = useState([]);
+  // Sync step & email when handed off from /landing?email=... or /login
+  useEffect(() => {
+    const emailParam = (searchParams.get("email") || "").trim();
+    if (emailParam) {
+      setForm((prev) => ({ ...prev, email: emailParam }));
+      setStep(2);
+    }
+  }, [searchParams]);
 
   const handleChange = (e) => {
     const { name, type, checked, value } = e.target;
@@ -72,12 +82,7 @@ export default function Signup() {
       if (res.ok && data.token) {
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));
-        if (data.backupCodes) {
-          setBackupCodes(data.backupCodes);
-          setStep(3); // Show backup codes
-        } else {
-          navigate("/dashboard");
-        }
+        navigate("/dashboard");
       } else {
         setError(data.message || "Verification failed");
       }
@@ -255,7 +260,7 @@ export default function Signup() {
               Already have an account? <a href="/login" className="text-teal-700 font-medium hover:underline">Login</a>
             </p>
           </form>
-        ) : step === 2 ? (
+        ) : (
           <div>
             <h2 className="text-2xl font-semibold tracking-tight mb-2 text-center text-slate-900">Verify Email</h2>
             <p className="text-slate-600 text-center mb-8">We've sent a code to <span className="text-slate-900 font-medium">{form.email}</span></p>
@@ -288,31 +293,6 @@ export default function Signup() {
               className="mt-6 w-full text-sm text-slate-500 hover:text-slate-800"
             >
               ← Back to Sign Up
-            </button>
-          </div>
-        ) : (
-          <div className="text-center">
-            <div className="mb-4 flex justify-center">
-              <div className="bg-emerald-50 p-3 rounded-full">
-                <svg className="w-12 h-12 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
-                </svg>
-              </div>
-            </div>
-            <h2 className="text-2xl font-semibold tracking-tight mb-2 text-slate-900">Account Verified!</h2>
-            <p className="text-slate-600 mb-6">Your backup codes are listed below. Please save them in a safe place.</p>
-            
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 grid grid-cols-1 gap-2 mb-8">
-              {backupCodes.map((code, i) => (
-                <code key={i} className="text-lg font-mono text-slate-800">{code}</code>
-              ))}
-            </div>
-
-            <button 
-              onClick={() => navigate("/dashboard")}
-              className="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-xl shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 disabled:opacity-50"
-            >
-              Go to Dashboard
             </button>
           </div>
         )}
