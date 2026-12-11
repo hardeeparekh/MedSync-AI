@@ -8,6 +8,7 @@ import { useNotification } from '../context/notificationContext';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../hooks/useTranslation.js';
 import BulkMedicineInput from '../components/BulkMedicineInput';
+import PrescriptionScanner from '../components/PrescriptionScanner';
 import Button from '../components/Button';
 import Loader from '../components/Loader';
 import InteractionWarning from '../components/InteractionWarning';
@@ -331,7 +332,7 @@ export default function MedicationEntryForm() {
           </div>
 
           {/* Mode Toggle (adding only) */}
-          <div className={`flex gap-2 mb-6 ${isEditing ? 'hidden' : ''}`}>
+          <div className={`flex flex-wrap gap-2 mb-6 ${isEditing ? 'hidden' : ''}`}>
             <button
               onClick={() => setMode("single")}
               className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
@@ -352,6 +353,17 @@ export default function MedicationEntryForm() {
               }`}
             >
               Bulk Add (AI)
+            </button>
+
+            <button
+              onClick={() => setMode("scan")}
+              className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+                mode === "scan"
+                  ? "bg-teal-600 text-white shadow-sm"
+                  : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"
+              }`}
+            >
+              Scan Prescription
             </button>
           </div>
 
@@ -673,6 +685,12 @@ export default function MedicationEntryForm() {
             )}
           </div>
         </div>
+        )}
+
+        {activeMode === "scan" && (
+          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+            <PrescriptionScanner />
+          </div>
         )}
 
         {activeMode === "bulk" && (

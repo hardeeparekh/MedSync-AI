@@ -22,6 +22,7 @@
     "@langchain/core": "^0.3.78",
     "@langchain/google-genai": "^0.2.18",
     "@langchain/groq": "^0.2.4",
+    "@napi-rs/canvas": "^1.2.1",
     "axios": "^1.12.2",
     "bcryptjs": "^3.0.2",
     "cors": "^2.8.5",
@@ -38,6 +39,7 @@
     "node-notifier": "^10.0.1",
     "nodemailer": "^7.0.12",
     "pdf-parse": "^1.1.1",
+    "pdf-to-img": "^5.0.0",
     "socket.io": "^4.8.1",
     "syllable": "^5.0.1"
   },
