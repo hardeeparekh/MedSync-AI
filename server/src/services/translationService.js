@@ -2,6 +2,7 @@ import axios from 'axios';
 import NodeCache from 'node-cache';
 import { SUPPORTED_LANGUAGES, DEFAULT_LANGUAGE } from '../utils/languageConfig.js';
 import { MEDICAL_TERMS } from '../utils/medicalTerminology.js';
+import { createChatModel, getAiProvider, messageText } from '../utils/aiModel.js';
 
 const ttl = parseInt(process.env.TRANSLATION_CACHE_TTL, 10);
 const cache = new NodeCache({ stdTTL: Number.isNaN(ttl) ? 86400 : ttl });
@@ -18,7 +19,7 @@ class TranslationService {
   /**
    * Translate a single text to target language
    * @param {string} text - Text to translate
-   * @param {string} targetLang - Target language code (es, hi, etc.)
+   * @param {string} targetLang - Target language code (for example hi)
    * @param {string} context - Context for translation ('medical', 'general')
    * @returns {Promise<string>} - Translated text
    */
@@ -147,9 +148,9 @@ class TranslationService {
    * @private
    */
   async callTranslationAPI(text, sourceLang, targetLang, context, retryCount = 0) {
-    // If no valid Google Translate API key is configured or provider is groq, use Groq LLM
+    // If no valid Google Translate API key is configured or provider is groq, use the AI model (Gemini or Groq)
     if (!this.apiKey || this.apiKey === 'your_google_translate_api_key' || this.provider === 'groq') {
-      return this.translateWithGroq(text, targetLang);
+      return this.translateWithAI(text, targetLang);
     }
 
     try {
@@ -187,10 +188,10 @@ class TranslationService {
 
       return translated;
     } catch (error) {
-      // Fallback to Groq if Google Translate API key is invalid/unauthorized
+      // Fallback to the AI model if Google Translate API key is invalid/unauthorized
       if (error.response?.status === 403 || error.response?.status === 400) {
-        console.warn('Google Translate API key rejected (403/400). Using Groq AI translation fallback.');
-        return this.translateWithGroq(text, targetLang);
+        console.warn('Google Translate API key rejected (403/400). Using AI translation fallback.');
+        return this.translateWithAI(text, targetLang);
       }
 
       if (retryCount < this.maxRetries) {
@@ -202,12 +203,40 @@ class TranslationService {
     }
   }
 
+  /** Translate with the AI service the site is set to use (see utils/aiModel.js). */
+  async translateWithAI(text, targetLang) {
+    return getAiProvider() === 'gemini'
+      ? this.translateWithGemini(text, targetLang)
+      : this.translateWithGroq(text, targetLang);
+  }
+
+  async translateWithGemini(text, targetLang) {
+    const targetName = SUPPORTED_LANGUAGES.find((lang) => lang.code === targetLang)?.name || targetLang;
+
+    try {
+      // Created on first use. Without GEMINI_API_KEY this throws and the original text is returned.
+      if (!this.geminiModel) this.geminiModel = createChatModel('fast');
+
+      const response = await this.geminiModel.invoke(
+        [
+          ['system', `You are a medical translator. Translate the given text into ${targetName}. Return ONLY the direct translated text, without commentary or quotes.`],
+          ['human', text],
+        ],
+        { signal: AbortSignal.timeout(10000) }
+      );
+
+      return messageText(response).trim() || text;
+    } catch (err) {
+      console.error('Gemini translation failed:', err.message);
+      return text;
+    }
+  }
+
   async translateWithGroq(text, targetLang) {
     const groqKey = process.env.GROQ_API_KEY;
     if (!groqKey) return text;
 
     const langNames = {
-      es: 'Spanish',
       hi: 'Hindi',
       en: 'English',
       fr: 'French',

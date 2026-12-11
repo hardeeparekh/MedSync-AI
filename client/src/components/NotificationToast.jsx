@@ -1,18 +1,55 @@
 import React, { useState, useEffect } from 'react';
 import { X, Bell, Clock, Pill, AlertCircle, Sparkles } from 'lucide-react';
+import { useMedicine } from '../context/medicationContext.jsx';
+
+// Reminder types that are about one dose and can be snoozed
+const DOSE_REMINDER_TYPES = ['before', 'onTime', 'after', 'snooze'];
+const SNOOZE_MINUTES = 10;
 
 const NotificationToast = ({ notification, onRemove }) => {
+  const { snoozeDose } = useMedicine();
   const [isVisible, setIsVisible] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
+  const [snoozeState, setSnoozeState] = useState('idle'); // idle | busy | done | failed
+  const [snoozeMessage, setSnoozeMessage] = useState('');
+
+  // A dose reminder names its medicine and dose, so it can be snoozed
+  const canSnooze =
+    DOSE_REMINDER_TYPES.includes(notification.type) &&
+    Boolean(notification.medicineId) &&
+    Boolean(notification.doseTime);
+
+  const handleSnooze = async () => {
+    setSnoozeState('busy');
+    try {
+      const result = await snoozeDose(notification.medicineId, notification.doseTime, SNOOZE_MINUTES);
+      if (result?.ok) {
+        setSnoozeState('done');
+        setSnoozeMessage(`Snoozed. You will be reminded again in ${SNOOZE_MINUTES} minutes.`);
+        setTimeout(() => handleClose(), 2000);
+      } else {
+        setSnoozeState('failed');
+        setSnoozeMessage(
+          result?.offline
+            ? 'You are offline. The reminder was not snoozed.'
+            : result?.data?.message || 'Could not snooze the reminder.'
+        );
+      }
+    } catch (error) {
+      console.error('Error snoozing the reminder:', error);
+      setSnoozeState('failed');
+      setSnoozeMessage('Could not reach the server.');
+    }
+  };
 
   useEffect(() => {
     // Slide in animation
     const timer = setTimeout(() => setIsVisible(true), 100);
     
-    // Auto-hide after 5 seconds
+    // Auto-hide: after 5 seconds, or 20 for a reminder that can be snoozed
     const hideTimer = setTimeout(() => {
       handleClose();
-    }, 5000);
+    }, canSnooze ? 20000 : 5000);
 
     return () => {
       clearTimeout(timer);
@@ -35,6 +72,8 @@ const NotificationToast = ({ notification, onRemove }) => {
         return <Bell className="w-5 h-5 text-orange-400" />;
       case 'after':
         return <AlertCircle className="w-5 h-5 text-red-400" />;
+      case 'snooze':
+        return <Clock className="w-5 h-5 text-violet-400" />;
       case 'test':
         return <Sparkles className="w-5 h-5 text-purple-400" />;
       default:
@@ -50,6 +89,8 @@ const NotificationToast = ({ notification, onRemove }) => {
         return 'border-orange-500/50 bg-orange-500/10';
       case 'after':
         return 'border-red-500/50 bg-red-500/10';
+      case 'snooze':
+        return 'border-violet-500/50 bg-violet-500/10';
       case 'test':
         return 'border-purple-500/50 bg-purple-500/10';
       default:
@@ -88,6 +129,23 @@ const NotificationToast = ({ notification, onRemove }) => {
             <p className="text-xs text-slate-400 mt-2">
               {new Date(notification.timestamp).toLocaleTimeString()}
             </p>
+
+            {/* Snooze: get this reminder again in a few minutes */}
+            {canSnooze && snoozeState !== 'done' && (
+              <button
+                type="button"
+                onClick={handleSnooze}
+                disabled={snoozeState === 'busy'}
+                className="mt-2 px-3 py-1 rounded-lg text-xs font-medium bg-white/10 border border-white/20 text-white hover:bg-white/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {snoozeState === 'busy' ? 'Snoozing...' : `Snooze ${SNOOZE_MINUTES} min`}
+              </button>
+            )}
+            {snoozeMessage && (
+              <p role="status" className={`text-xs mt-2 ${snoozeState === 'failed' ? 'text-red-300' : 'text-emerald-300'}`}>
+                {snoozeMessage}
+              </p>
+            )}
           </div>
 
           {/* Close button */}

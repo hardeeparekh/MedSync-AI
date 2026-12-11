@@ -31,6 +31,16 @@ const SEVERITY_CONFIG = {
     badgeClass: 'bg-blue-500/20 text-blue-300',
     overrideBtnClass: 'bg-blue-600 hover:bg-blue-700',
   },
+  // A source names the pair but does not rate how serious it is
+  unknown: {
+    icon: ShieldAlert,
+    label: 'Possible Interaction',
+    wrapperClass: 'bg-slate-900/80 border-slate-500',
+    iconClass: 'text-slate-300',
+    headingClass: 'text-slate-200',
+    badgeClass: 'bg-slate-500/20 text-slate-300',
+    overrideBtnClass: 'bg-slate-600 hover:bg-slate-700',
+  },
 };
 
 /**
@@ -89,7 +99,7 @@ export default function InteractionWarning({ interactions, highestSeverity, bloc
             <li key={idx} className="bg-slate-900/60 rounded-xl p-4 border border-slate-700 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className={`text-xs font-semibold px-2 py-0.5 rounded-full uppercase ${config.badgeClass}`}>
-                  {interaction.severity}
+                  {interaction.severity === 'unknown' ? 'not rated' : interaction.severity}
                 </span>
                 <span className="text-sm font-medium text-white">
                   {interaction.drug1} ↔ {interaction.drug2}

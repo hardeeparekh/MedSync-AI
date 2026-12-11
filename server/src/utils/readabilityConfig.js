@@ -71,13 +71,6 @@ export const LANGUAGE_SETTINGS = {
     averageSyllablesPerWordTarget: 1.5,
     complexityThreshold: COMPLEXITY_THRESHOLDS.COMPLEX,
   },
-  es: {
-    name: 'Spanish',
-    syllableCountingMethod: 'vowel_groups_spanish',
-    averageWordsPerSentenceTarget: 16,
-    averageSyllablesPerWordTarget: 1.7, // Spanish words tend to be longer
-    complexityThreshold: COMPLEXITY_THRESHOLDS.COMPLEX,
-  },
   hi: {
     name: 'Hindi',
     syllableCountingMethod: 'devanagari_matras',

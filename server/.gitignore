@@ -13,3 +13,6 @@ logs
 
 # runtime files
 .DS_Store
+
+# temporary report uploads (deleted after the text is read)
+uploads/

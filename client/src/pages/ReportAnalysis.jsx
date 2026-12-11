@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config.js";
 import React, { useState } from "react";
 import { FileUp, Loader, AlertCircle, Sparkles, Globe, Eye, EyeOff } from "lucide-react";
 import { useLanguage } from "../hooks/useTranslation";
@@ -38,11 +39,13 @@ const ReportAnalysis = () => {
       const formData = new FormData();
       formData.append("file", file);
 
-      const user = JSON.parse(localStorage.getItem("user"));
-      formData.append("user", JSON.stringify(user));
-
-      const res = await fetch("http://localhost:8080/api/report/analyze", {
+      // The server reads the user from the login token.
+      // No Content-Type here: the browser sets it for the form data.
+      const res = await fetch(`${API_BASE_URL}/api/report/analyze`, {
         method: "POST",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
         body: formData,
       });
 
@@ -76,7 +79,7 @@ const ReportAnalysis = () => {
     setTranslating(true);
     try {
       const response = await axios.get(
-        `http://localhost:8080/api/report/${id}/translate/${targetLang}`,
+        `${API_BASE_URL}/api/report/${id}/translate/${targetLang}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,

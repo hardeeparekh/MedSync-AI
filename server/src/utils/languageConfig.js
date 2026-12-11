@@ -11,11 +11,6 @@ export const SUPPORTED_LANGUAGES = [
     nativeName: 'English',
   },
   {
-    code: 'es',
-    name: 'Spanish',
-    nativeName: 'Español',
-  },
-  {
     code: 'hi',
     name: 'Hindi',
     nativeName: 'हिन्दी',

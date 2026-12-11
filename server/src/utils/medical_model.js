@@ -1,5 +1,4 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
-import { ChatGroq } from "@langchain/groq";
+import { createChatModel, getAiKeyName, isAiConfigured } from "./aiModel.js";
 import { ChatMessageHistory } from "@langchain/community/stores/message/in_memory";
 import { ConversationSummaryMemory } from "langchain/memory";
 import { LLMChain } from "langchain/chains";
@@ -9,33 +8,19 @@ import dotenv from "dotenv";
 
 
 dotenv.config();
-// Ensure the GROQ API key is available
-const GROQ_API_KEY = process.env.GROQ_API_KEY;
-if (!GROQ_API_KEY) {
-  console.warn('GROQ_API_KEY is not set in environment. ChatGroq may fail to initialize.');
+// The AI service (Gemini or Groq) and its models are chosen in aiModel.js. Its key must be set.
+if (!isAiConfigured()) {
+  console.warn(`${getAiKeyName()} is not set in environment. The AI model may fail to initialize.`);
 }
 
 // define the model
 let chatModel;
 let summaryModel;
 try {
-  chatModel = new ChatGroq({
-    model: "openai/gpt-oss-120b",
-    temperature: 0,
-    maxTokens: undefined,
-    maxRetries: 2,
-    apiKey: GROQ_API_KEY,
-  });
-
-  summaryModel = new ChatGroq({
-    model: "openai/gpt-oss-20b",
-    temperature: 0,
-    maxTokens: undefined,
-    maxRetries: 2,
-    apiKey: GROQ_API_KEY,
-  });
+  chatModel = createChatModel("main");
+  summaryModel = createChatModel("fast");
 } catch (error) {
-  console.warn('ChatGroq initialization failed, medical model will not be available:', error.message);
+  console.warn('AI model initialization failed, medical model will not be available:', error.message);
 }
 
 // define the memory
@@ -61,7 +46,7 @@ export default async function medicalModelHandler(req, res) {
   if (!chatModel) {
     return res.status(503).json({ 
       success: false, 
-      error: "Medical model is not available. GROQ_API_KEY may not be configured properly." 
+      error: `Medical model is not available. ${getAiKeyName()} may not be configured properly.`
     });
   }
 

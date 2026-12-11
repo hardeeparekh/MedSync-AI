@@ -9,6 +9,8 @@ import { useMedicine } from '../context/medicationContext.jsx';
 import { useNotification } from '../context/notificationContext.jsx';
 import { useLanguage } from '../hooks/useTranslation.js';
 import { useCalendarSync } from '../context/calendarSyncContext.jsx';
+import { useSocket } from '../context/socketContext.jsx';
+import { getNotificationsSeenAt } from '../services/session.js';
 
 import Analytics from "./Analytics";
 
@@ -18,9 +20,10 @@ import Button from '../components/Button';
 
 export default function Dashboard() {
 
-  const { todayMedication, medicineStatus, getStreakDays } = useMedicine();
+  const { todayMedication, medicineStatus, updateStock, getStreakDays, getAdherenceStats, snoozeDose } = useMedicine();
 
   const { notifications, sendNotification, fetchTodayNotifications } = useNotification();
+  const { unreadCount } = useSocket();
 
   const { syncStatus, checkSyncStatus, syncToCalendar, connectCalendar } = useCalendarSync();
 
@@ -31,7 +34,9 @@ export default function Dashboard() {
   const [activeFilter, setActiveFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [processingMeds, setProcessingMeds] = useState({}); // Track loading state for each med action
-  const [streak, setStreak] = useState(12);  //  will add it for afterwards(streak = number of days for 100% adherence)
+  const [streak, setStreak] = useState(0);  // days in a row with good adherence, loaded from the server
+  const [monthAdherence, setMonthAdherence] = useState(null); // % of logged doses taken in the last 30 days
+  const [stockEdits, setStockEdits] = useState({}); // medicine id -> stock count being typed
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [linked, setLinked] = useState(false);
   const [account, setAccount] = useState('');
@@ -57,11 +62,30 @@ export default function Dashboard() {
     }
   }, []);
 
+  const refreshAdherenceNumbers = () => {
+    getStreakDays().then(setStreak).catch(() => {});
+    getAdherenceStats(30)
+      .then((stats) => setMonthAdherence(stats && stats.totalDoses > 0 ? stats.averageAdherence : null))
+      .catch(() => {});
+  };
+
   useEffect(() => {
     fetchTodayMedications();
-    getStreakDays().then(setStreak);
+    refreshAdherenceNumbers();
     checkSyncStatus(); // Check calendar sync status on load
+    fetchTodayNotifications(); // for the dot on the bell
   }, [checkSyncStatus]);
+
+  // Doses logged while offline are sent when the connection returns.
+  // Reload the list once they have reached the server.
+  useEffect(() => {
+    const onOfflineSync = () => {
+      fetchTodayMedications();
+      refreshAdherenceNumbers();
+    };
+    window.addEventListener('medsync:offline-sync', onOfflineSync);
+    return () => window.removeEventListener('medsync:offline-sync', onOfflineSync);
+  }, []);
 
   useEffect(() => {
     filterMedications();
@@ -71,6 +95,8 @@ export default function Dashboard() {
     setLoading(true);
     try {
       let res = await todayMedication();
+      // Offline: keep what is already on screen
+      if (res?.offline) return;
       let data = res;
       if (res && typeof res.json === 'function') {
         data = await res.json();
@@ -98,25 +124,153 @@ export default function Dashboard() {
     }
   };
 
+  // Logs a dose. `doseIndex` is the position of the dose in the medicine's
+  // dosageTimes; leave it out to log every dose of the medicine at once.
+  const logDose = async (medId, status, doseIndex) => {
+    const result = await medicineStatus(medId, status, doseIndex);
+
+    // Offline: the action is saved on this device. Show the change now.
+    if (result?.offline) {
+      setMedications(prev => prev.map(med =>
+        med._id !== medId
+          ? med
+          : {
+            ...med,
+            dosageTimes: med.dosageTimes.map((dt, i) =>
+              doseIndex === undefined || i === doseIndex ? { ...dt, status } : dt
+            )
+          }
+      ));
+      return;
+    }
+
+    if (result && typeof result.json === 'function' && !result.ok) {
+      const data = await result.json().catch(() => null);
+      alert(data?.message || 'Could not update the dose. Please try again.');
+      return;
+    }
+
+    await fetchTodayMedications();
+    refreshAdherenceNumbers();
+  };
+
+  // "Mark Taken" on the card: every dose of the medicine
   const handleStatusToggle = async (medId) => {
     setProcessingMeds(prev => ({ ...prev, [medId]: true }));
     try {
-      await medicineStatus(medId, 'taken');
-      await fetchTodayMedications();
+      await logDose(medId, 'taken');
     } catch (error) {
       console.error('Error updating status:', error);
     } finally {
       setProcessingMeds(prev => ({ ...prev, [medId]: false }));
     }
   };
- const handleStatusChange = async (medId, status) => {
-  try {
-    await medicineStatus(medId, status);
-    await fetchTodayMedications();
-  } catch (err) {
-    console.error(err);
-  }
-};
+
+  const closeStockEdit = (medId) => {
+    setStockEdits(prev => {
+      const next = { ...prev };
+      delete next[medId];
+      return next;
+    });
+  };
+
+  // Saves the doses left for a medicine, for example after a refill.
+  // An empty value stops tracking stock for it.
+  const handleSaveStock = async (medId) => {
+    const text = String(stockEdits[medId] ?? '').trim();
+    if (text !== '') {
+      const count = Number(text);
+      if (!Number.isInteger(count) || count < 0 || count > 100000) {
+        alert('Doses in stock must be a whole number from 0 to 100000, or left empty.');
+        return;
+      }
+    }
+
+    const key = `${medId}:stock`;
+    setProcessingMeds(prev => ({ ...prev, [key]: true }));
+    try {
+      const result = await updateStock(medId, text === '' ? '' : Number(text));
+
+      if (!result) {
+        alert('Please log in again to update the stock.');
+        return;
+      }
+      if (result.offline) {
+        alert('You are offline. Update the stock when you are back online.');
+        return;
+      }
+      if (!result.ok) {
+        alert(result.data?.message || 'Could not update the stock. Please try again.');
+        return;
+      }
+
+      setMedications(prev => prev.map(med =>
+        med._id === medId
+          ? {
+            ...med,
+            stockCount: result.data?.stockCount ?? null,
+            stockDaysLeft: result.data?.stockDaysLeft ?? null,
+            lowStock: result.data?.lowStock === true
+          }
+          : med
+      ));
+      closeStockEdit(medId);
+    } catch (err) {
+      console.error('Error updating stock:', err);
+      alert('Could not reach the server. Please try again.');
+    } finally {
+      setProcessingMeds(prev => ({ ...prev, [key]: false }));
+    }
+  };
+
+  // "Snooze" on one dose: the reminder comes again after `minutes`
+  const handleSnooze = async (medId, doseIndex, doseTime, minutes) => {
+    const key = `${medId}:${doseIndex}`;
+    setProcessingMeds(prev => ({ ...prev, [key]: true }));
+    try {
+      const result = await snoozeDose(medId, doseTime, minutes);
+      if (!result) {
+        alert('Please log in again to snooze a reminder.');
+        return;
+      }
+      if (result.offline) {
+        alert('You are offline. A reminder can be snoozed when you are back online.');
+        return;
+      }
+      if (!result.ok) {
+        alert(result.data?.message || 'Could not snooze the reminder. Please try again.');
+        return;
+      }
+      setMedications(prev => prev.map(med =>
+        med._id !== medId
+          ? med
+          : {
+            ...med,
+            dosageTimes: med.dosageTimes.map((dt, i) =>
+              i === doseIndex ? { ...dt, snoozedUntil: result.data?.snoozedUntil ?? null } : dt
+            )
+          }
+      ));
+    } catch (err) {
+      console.error('Error snoozing the reminder:', err);
+      alert('Could not reach the server. Please try again.');
+    } finally {
+      setProcessingMeds(prev => ({ ...prev, [key]: false }));
+    }
+  };
+
+  // "Taken" / "Skip" on one dose
+  const handleDoseStatus = async (medId, doseIndex, status) => {
+    const key = `${medId}:${doseIndex}`;
+    setProcessingMeds(prev => ({ ...prev, [key]: true }));
+    try {
+      await logDose(medId, status, doseIndex);
+    } catch (err) {
+      console.error('Error updating dose status:', err);
+    } finally {
+      setProcessingMeds(prev => ({ ...prev, [key]: false }));
+    }
+  };
 
 
   const getStatusColor = (status) => {
@@ -124,6 +278,7 @@ export default function Dashboard() {
       case 'taken': return 'from-emerald-500 to-green-500';
       case 'missed': return 'from-red-500 to-rose-500';
       case 'delayed': return 'from-amber-500 to-orange-500';
+      case 'skipped': return 'from-sky-500 to-blue-500';
       default: return 'from-slate-600 to-slate-700';
     }
   };
@@ -133,7 +288,18 @@ export default function Dashboard() {
       case 'taken': return <CheckCircle className="w-5 h-5" />;
       case 'missed': return <XCircle className="w-5 h-5" />;
       case 'delayed': return <AlertCircle className="w-5 h-5" />;
+      case 'skipped': return <ChevronRight className="w-5 h-5" />;
       default: return <Clock className="w-5 h-5" />;
+    }
+  };
+
+  const getStatusBorder = (status) => {
+    switch (status) {
+      case 'taken': return 'border-emerald-500/30';
+      case 'missed': return 'border-red-500/30';
+      case 'delayed': return 'border-amber-500/30';
+      case 'skipped': return 'border-sky-500/30';
+      default: return 'border-slate-500/30';
     }
   };
 
@@ -146,12 +312,24 @@ export default function Dashboard() {
       taken: allDoses.filter(d => d.status === 'taken').length,
       missed: allDoses.filter(d => d.status === 'missed').length,
       delayed: allDoses.filter(d => d.status === 'delayed').length,
+      skipped: allDoses.filter(d => d.status === 'skipped').length,
       pending: allDoses.filter(d => d.status === 'pending').length
     };
   };
 
   const stats = getTodayStats();
   const adherenceRate = stats.total > 0 ? Math.round((stats.taken / stats.total) * 100) : 0;
+
+  // New for the bell: a notification that arrived live while this page is
+  // open, or one in today's list that was sent after the notifications page
+  // was last opened. Reminders still to come (a time in the future) do not count.
+  const seenAt = getNotificationsSeenAt();
+  const hasNewNotifications =
+    unreadCount > 0 ||
+    (Array.isArray(notifications) ? notifications : []).some((item) => {
+      const sentAt = new Date(item.time).getTime();
+      return Number.isFinite(sentAt) && sentAt <= Date.now() && sentAt > seenAt;
+    });
 
   const aiAgents = [
     { icon: Brain, title: 'Medical Knowledge', color: 'from-purple-500 to-violet-500', desc: 'Ask about diseases & symptoms' },
@@ -231,9 +409,13 @@ export default function Dashboard() {
               <Calendar className="w-5 h-5" />
               <span>Dashboard</span>
             </button>
-            <button onClick={() => window.location.href = '/addmedication'} className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all">
+            <button onClick={() => window.location.href = '/medications'} className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all">
               <Pill className="w-5 h-5" />
               <span>Medications</span>
+            </button>
+            <button onClick={() => window.location.href = '/dose-calendar'} className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all">
+              <Clock className="w-5 h-5" />
+              <span>Dose History</span>
             </button>
             <button onClick={() => window.location.href = '/analytics'} className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all">
               <TrendingUp className="w-5 h-5" />
@@ -246,6 +428,10 @@ export default function Dashboard() {
             <button onClick={() => window.location.href = '/health'} className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all">
               <Settings className="w-5 h-5" />
               <span>Health Profile</span>
+            </button>
+            <button onClick={() => window.location.href = '/settings'} className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all">
+              <Languages className="w-5 h-5" />
+              <span>Settings and Caregiver</span>
             </button>
 
             {/* Calendar Sync Section */}
@@ -309,9 +495,16 @@ export default function Dashboard() {
               <p className="text-slate-400">Here's your health overview for today</p>
             </div>
           </div>
-          <button onClick={() => window.location.href = '/notifications'} className="relative p-3 hover:bg-slate-800/50 rounded-xl transition-all">
+          <button
+            onClick={() => window.location.href = '/notifications'}
+            aria-label={hasNewNotifications ? 'Notifications (new)' : 'Notifications'}
+            className="relative p-3 hover:bg-slate-800/50 rounded-xl transition-all"
+          >
             <Bell className="w-6 h-6" />
-            <span className="absolute top-2 right-2 w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
+            {/* The dot shows only when something arrived since the notifications page was last opened */}
+            {hasNewNotifications && (
+              <span className="absolute top-2 right-2 w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
+            )}
           </button>
         </header>
 
@@ -355,10 +548,10 @@ export default function Dashboard() {
               <div className="w-12 h-12 bg-gradient-to-br from-purple-500/20 to-violet-500/20 rounded-xl flex items-center justify-center">
                 <TrendingUp className="w-6 h-6 text-purple-400" />
               </div>
-              <span className="text-3xl font-bold text-purple-400">89%</span>
+              <span className="text-3xl font-bold text-purple-400">{monthAdherence === null ? '—' : `${monthAdherence}%`}</span>
             </div>
-            <h3 className="text-slate-400 text-sm">This Month</h3>
-            <p className="text-xs text-slate-500 mt-1">Great progress!</p>
+            <h3 className="text-slate-400 text-sm">Last 30 Days</h3>
+            <p className="text-xs text-slate-500 mt-1">{monthAdherence === null ? 'No doses logged yet' : 'Doses taken, of those logged'}</p>
           </div>
         </div>
 
@@ -402,6 +595,12 @@ export default function Dashboard() {
                 Delayed ({stats.delayed})
               </button>
               <button
+                onClick={() => setActiveFilter('skipped')}
+                className={`px-3 sm:px-6 py-2 sm:py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeFilter === 'skipped' ? 'bg-gradient-to-r from-sky-500 to-blue-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}
+              >
+                Skipped ({stats.skipped})
+              </button>
+              <button
                 onClick={() => setActiveFilter('missed')}
                 className={`px-3 sm:px-6 py-2 sm:py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeFilter === 'missed' ? 'bg-gradient-to-r from-red-500 to-rose-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}
               >
@@ -427,6 +626,15 @@ export default function Dashboard() {
                   const displayInstructions = showOriginal[med._id]
                     ? (med.originalInstructions || med.pillDescription)
                     : (med.displayInstructions || med.pillDescription);
+                  // Stock is tracked when the medicine has a count of doses left
+                  const stockTracked = Number.isInteger(med.stockCount);
+                  const stockLabel = `${med.stockCount} ${med.stockCount === 1 ? 'dose' : 'doses'}`;
+                  // stockDaysLeft: days until the stock runs out (0 = today)
+                  const runOutLabel = med.stockDaysLeft === 0
+                    ? 'today'
+                    : med.stockDaysLeft === 1
+                      ? 'tomorrow'
+                      : `in ${med.stockDaysLeft} days`;
 
                   return (
                     <div key={med._id || idx} className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-2 border border-slate-800 flex flex-wrap gap-2 overflow-x-hidden">
@@ -440,14 +648,32 @@ export default function Dashboard() {
                             <p className="text-slate-400 text-sm">{med.dosageAmount} • {med.frequency}</p>
                           </div>
                         </div>
-                        <Button
-                          onClick={() => handleStatusToggle(med._id)}
-                          isLoading={processingMeds[med._id]}
-                          variant="primary"
-                          className="px-4 py-2 text-sm shadow-lg"
-                        >
-                          Mark Taken
-                        </Button>
+                        <div className="flex flex-wrap items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => { window.location.href = `/dose-calendar?med=${encodeURIComponent(med._id)}`; }}
+                            aria-label={`Dose history of ${med.pillName}`}
+                            className="px-3 py-2 rounded-lg text-sm bg-slate-800 border border-slate-600 text-slate-300 hover:bg-slate-700 transition-all"
+                          >
+                            History
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { window.location.href = `/addMedication?edit=${encodeURIComponent(med._id)}`; }}
+                            aria-label={`Edit ${med.pillName}`}
+                            className="px-3 py-2 rounded-lg text-sm bg-slate-800 border border-slate-600 text-slate-300 hover:bg-slate-700 transition-all"
+                          >
+                            Edit
+                          </button>
+                          <Button
+                            onClick={() => handleStatusToggle(med._id)}
+                            isLoading={processingMeds[med._id]}
+                            variant="primary"
+                            className="px-4 py-2 text-sm shadow-lg"
+                          >
+                            {med.dosageTimes.length > 1 ? 'Mark All Taken' : 'Mark Taken'}
+                          </Button>
+                        </div>
                       </div>
 
                       {
@@ -476,14 +702,115 @@ export default function Dashboard() {
                         )
                       }
 
-                      <div className="flex flex-wrap gap-2">
-                        {med.dosageTimes.map((dt, i) => (
-                          <div key={i} className={`px-3 py-1 rounded-lg bg-gradient-to-r ${getStatusColor(dt.status)}/20 border ${dt.status === 'taken' ? 'border-emerald-500/30' : dt.status === 'missed' ? 'border-red-500/30' : dt.status === 'delayed' ? 'border-amber-500/30' : 'border-slate-500/30'} flex items-center space-x-2`}>
-                            <Clock className="w-4 h-4" />
-                            <span className="text-sm">{dt.time}</span>
-                            <span className="text-xs opacity-75 capitalize">({dt.status})</span>
-                          </div>
-                        ))}
+                      <div className="flex flex-wrap gap-2 w-full">
+                        {med.dosageTimes.map((dt, i) => {
+                          const doseBusy = processingMeds[`${med._id}:${i}`] || processingMeds[med._id];
+                          return (
+                            <div key={i} className={`px-3 py-1 rounded-lg bg-gradient-to-r ${getStatusColor(dt.status)}/20 border ${getStatusBorder(dt.status)} flex flex-wrap items-center gap-2`}>
+                              <Clock className="w-4 h-4" />
+                              <span className="text-sm">{dt.time}</span>
+                              <span className="text-xs opacity-75 capitalize">({dt.status})</span>
+                              {/* Log this dose: when it was taken, or that it was skipped */}
+                              <button
+                                type="button"
+                                onClick={() => handleDoseStatus(med._id, i, 'taken')}
+                                disabled={doseBusy || dt.status === 'taken'}
+                                aria-label={`Mark the ${dt.time} dose of ${med.pillName} as taken`}
+                                className="px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                              >
+                                Taken
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDoseStatus(med._id, i, 'skipped')}
+                                disabled={doseBusy || dt.status === 'skipped'}
+                                aria-label={`Mark the ${dt.time} dose of ${med.pillName} as skipped`}
+                                className="px-2 py-0.5 rounded-md text-xs font-medium bg-sky-500/20 border border-sky-500/40 text-sky-300 hover:bg-sky-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                              >
+                                Skip
+                              </button>
+                              {/* Snooze: get the reminder again later. Only for a dose not logged yet. */}
+                              {dt.status === 'pending' && (
+                                <select
+                                  value=""
+                                  disabled={doseBusy}
+                                  onChange={(e) => {
+                                    const minutes = Number(e.target.value);
+                                    if (minutes) handleSnooze(med._id, i, dt.time, minutes);
+                                  }}
+                                  aria-label={`Snooze the ${dt.time} reminder for ${med.pillName}`}
+                                  className="px-1 py-0.5 rounded-md text-xs font-medium bg-violet-500/20 border border-violet-500/40 text-violet-200 hover:bg-violet-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                                >
+                                  <option value="" className="text-black">Snooze</option>
+                                  {[5, 10, 15, 30, 60].map(minutes => (
+                                    <option key={minutes} value={minutes} className="text-black">
+                                      {minutes === 60 ? '1 hour' : `${minutes} min`}
+                                    </option>
+                                  ))}
+                                </select>
+                              )}
+                              {dt.status === 'pending' && dt.snoozedUntil && new Date(dt.snoozedUntil) > new Date() && (
+                                <span className="text-xs text-violet-200">
+                                  Snoozed until {new Date(dt.snoozedUntil).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Doses left, a refill warning when low, and a way to update the count */}
+                      <div className="flex flex-wrap items-center gap-2 w-full text-sm">
+                        {stockTracked ? (
+                          <span className={med.lowStock || med.stockCount === 0 ? 'text-amber-300 font-medium' : 'text-slate-400'}>
+                            {med.stockCount === 0
+                              ? 'Out of stock. Refill now.'
+                              : med.lowStock
+                                ? `${stockLabel} left. They run out ${runOutLabel}. Time to refill.`
+                                : `${stockLabel} in stock`}
+                          </span>
+                        ) : (
+                          <span className="text-slate-500">Stock not tracked</span>
+                        )}
+
+                        {stockEdits[med._id] === undefined ? (
+                          <button
+                            type="button"
+                            onClick={() => setStockEdits(prev => ({ ...prev, [med._id]: stockTracked ? String(med.stockCount) : '' }))}
+                            className="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-800 border border-slate-600 text-slate-300 hover:bg-slate-700 transition-all"
+                          >
+                            {stockTracked ? 'Update stock' : 'Add stock count'}
+                          </button>
+                        ) : (
+                          <>
+                            <input
+                              type="number"
+                              min={0}
+                              max={100000}
+                              step={1}
+                              value={stockEdits[med._id]}
+                              onChange={(e) => setStockEdits(prev => ({ ...prev, [med._id]: e.target.value }))}
+                              aria-label={`Doses of ${med.pillName} in stock`}
+                              placeholder="Doses"
+                              className="w-24 px-2 py-1 rounded-md bg-slate-800 border border-slate-600 text-white text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleSaveStock(med._id)}
+                              disabled={processingMeds[`${med._id}:stock`]}
+                              className="px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
+                              Save
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => closeStockEdit(med._id)}
+                              className="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-800 border border-slate-600 text-slate-300 hover:bg-slate-700 transition-all"
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        )}
                       </div>
                     </div>
                   )

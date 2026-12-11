@@ -1,15 +1,12 @@
+import { API_BASE_URL } from "../config.js";
 import React, { useState } from "react";
 import axios from "axios";
-// 1. Import the same context your working form uses
-import { useMedicine } from '../context/medicationContext'; 
+
 
 export default function BulkMedicineInput() {
   const [text, setText] = useState("");
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
-
-  // 2. Get the medication state from context (which contains user info)
-  const { medication } = useMedicine();
 
   const handleSubmit = async () => {
     if (!text.trim()) {
@@ -17,36 +14,37 @@ export default function BulkMedicineInput() {
       return;
     }
 
+    // The server identifies the user from the login token.
+    const token = localStorage.getItem("token");
+    if (!token || token === "null" || token === "undefined") {
+      alert("User info missing. Please login again.");
+      return;
+    }
+
     setLoading(true);
     try {
-      // 1. Change "localuser" to "user" to match your Login.jsx
-      const userData = JSON.parse(localStorage.getItem("user"));
-
-      if (!userData) {
-        alert("User info missing. Please login again.");
-        setLoading(false);
-        return;
-      }
-
-      // 2. Ensure we send an object that has 'id' because your 
-      // backend likely expects that specific key name
-      const payloadUser = {
-        ...userData,
-        id: userData.id || userData._id // Use whichever one is available
-      };
-
       const res = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/api/medicine/bulk`,
-        { 
-          text, 
-          localuser: payloadUser // Sending the corrected user object
-        }
+        `${API_BASE_URL}/api/medicine/bulk`,
+        { text },
+        { headers: { Authorization: `Bearer ${token}` } }
       );
 
       setResult(res.data);
-      alert("Bulk add successful!");
+
+      const added = res.data?.successCount ?? 0;
+      const notAdded = res.data?.failed?.length ?? 0;
+      if (added === 0) {
+        alert("No medicines were added. See the errors below.");
+      } else if (notAdded > 0) {
+        alert(`${added} added, ${notAdded} not added. See the errors below.`);
+      } else {
+        alert("Bulk add successful!");
+      }
     } catch (err) {
       console.error("Bulk Add Error:", err);
+      if (err.response?.data?.failed) {
+        setResult(err.response.data);
+      }
       alert(err.response?.data?.message || "Bulk add failed");
     } finally {
       setLoading(false);

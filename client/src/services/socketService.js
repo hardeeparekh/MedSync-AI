@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config.js";
 import { io } from 'socket.io-client';
 
 class SocketService {
@@ -8,7 +9,7 @@ class SocketService {
     this.listeners = new Set();
   }
 
-  connect(serverUrl = 'http://localhost:8080') {
+  connect(serverUrl = API_BASE_URL) {
     if (this.socket && this.connected) {
       console.log('Socket already connected');
       return;
@@ -22,7 +23,9 @@ class SocketService {
       autoConnect: true,
       reconnection: true,
       reconnectionDelay: 1000,
-      reconnectionAttempts: 5,
+      reconnectionDelayMax: 10000,
+      // Keep trying: a hosted backend restarts or sleeps now and then.
+      reconnectionAttempts: Infinity,
       timeout: 20000,
     });
 
@@ -81,6 +84,8 @@ class SocketService {
       this.socket = null;
       this.connected = false;
       this.listeners.clear();
+      // The next user to sign in on this browser must not see these.
+      this.notifications = [];
       console.log('Socket disconnected');
     }
   }

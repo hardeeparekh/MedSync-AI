@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config.js";
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import axios from 'axios';
 
@@ -30,7 +31,7 @@ export const CalendarSyncProvider = ({ children }) => {
     if (!token) return;
     
     try {
-      const response = await axios.post('http://localhost:8080/api/calendar/status', {}, {
+      const response = await axios.post(`${API_BASE_URL}/api/calendar/status`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.data && response.data.success) {
@@ -64,7 +65,7 @@ export const CalendarSyncProvider = ({ children }) => {
     setSyncStatus(prev => ({ ...prev, isSyncing: true }));
     
     try {
-      const response = await axios.post('http://localhost:8080/api/calendar/sync', {}, {
+      const response = await axios.post(`${API_BASE_URL}/api/calendar/sync`, {}, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (response.data && response.data.success) {
@@ -94,15 +95,29 @@ export const CalendarSyncProvider = ({ children }) => {
   }, []);
 
   // Connect to Google Calendar (redirect to OAuth)
-  const connectCalendar = useCallback(() => {
-    if (!localuser?.id) {
+  const connectCalendar = useCallback(async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
       alert("Please log in first");
       return;
     }
-    
-    // Redirect to OAuth login endpoint
-    window.location.href = `http://localhost:8080/api/oauth/login?userId=${localuser.id}`;
-  }, [localuser]);
+
+    // The server builds the Google address for the signed-in user (from the
+    // login token), then the browser goes there.
+    try {
+      const response = await axios.post(`${API_BASE_URL}/api/oauth/login-url`, {}, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (response.data?.url) {
+        window.location.href = response.data.url;
+        return;
+      }
+      alert("Could not start linking Google Calendar. Please try again.");
+    } catch (error) {
+      console.error('Error starting the Google Calendar link:', error);
+      alert(error.response?.data?.message || "Could not start linking Google Calendar. Please try again.");
+    }
+  }, []);
 
   const value = {
     syncStatus,

@@ -27,14 +27,13 @@ describe('LanguageSwitcher Component', () => {
         preferredLanguage: 'en',
         supportedLanguages: [
           { code: 'en', name: 'English', nativeName: 'English' },
-          { code: 'es', name: 'Spanish', nativeName: 'Español' },
           { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी' }
         ]
       }
     });
     
     axios.put.mockResolvedValue({
-      data: { success: true, preferredLanguage: 'es' }
+      data: { success: true, preferredLanguage: 'hi' }
     });
   });
 
@@ -57,7 +56,6 @@ describe('LanguageSwitcher Component', () => {
     
     await waitFor(() => {
       expect(screen.getByText('English')).toBeInTheDocument();
-      expect(screen.getByText('Español')).toBeInTheDocument();
       expect(screen.getByText('हिन्दी')).toBeInTheDocument();
     });
   });
@@ -71,26 +69,26 @@ describe('LanguageSwitcher Component', () => {
     });
     
     await waitFor(() => {
-      const spanishOption = screen.getByText('Español');
-      fireEvent.click(spanishOption);
+      const hindiOption = screen.getByText('हिन्दी');
+      fireEvent.click(hindiOption);
     });
     
     await waitFor(() => {
       expect(axios.put).toHaveBeenCalledWith(
         expect.stringContaining('/api/languages/user'),
-        expect.objectContaining({ preferredLanguage: 'es' }),
+        expect.objectContaining({ preferredLanguage: 'hi' }),
         expect.any(Object)
       );
     });
   });
 
   it('should display current language', async () => {
-    localStorage.setItem('user', JSON.stringify({ preferredLanguage: 'es' }));
+    localStorage.setItem('user', JSON.stringify({ preferredLanguage: 'hi' }));
     
     render(<MockedLanguageSwitcher />);
     
     await waitFor(() => {
-      expect(screen.getByText(/español/i)).toBeInTheDocument();
+      expect(screen.getByText(/हिन्दी/)).toBeInTheDocument();
     });
   });
 
@@ -124,8 +122,8 @@ describe('LanguageSwitcher Component', () => {
     });
     
     await waitFor(() => {
-      const spanishOption = screen.getByText('Español');
-      fireEvent.click(spanishOption);
+      const hindiOption = screen.getByText('हिन्दी');
+      fireEvent.click(hindiOption);
     });
     
     // Should show some loading indicator
@@ -148,8 +146,8 @@ describe('LanguageSwitcher Component', () => {
     });
     
     await waitFor(() => {
-      const spanishOption = screen.getByText('Español');
-      fireEvent.click(spanishOption);
+      const hindiOption = screen.getByText('हिन्दी');
+      fireEvent.click(hindiOption);
     });
     
     await waitFor(() => {
@@ -168,13 +166,13 @@ describe('LanguageSwitcher Component', () => {
     });
     
     await waitFor(() => {
-      const spanishOption = screen.getByText('Español');
-      fireEvent.click(spanishOption);
+      const hindiOption = screen.getByText('हिन्दी');
+      fireEvent.click(hindiOption);
     });
     
     await waitFor(() => {
       const user = JSON.parse(localStorage.getItem('user') || '{}');
-      expect(user.preferredLanguage).toBe('es');
+      expect(user.preferredLanguage).toBe('hi');
     });
   });
 
@@ -204,13 +202,12 @@ describe('LanguageSwitcher Component', () => {
     
     await waitFor(() => {
       expect(screen.getByText('English')).toBeInTheDocument();
-      expect(screen.getByText('Español')).toBeInTheDocument();
       expect(screen.getByText('हिन्दी')).toBeInTheDocument();
     });
   });
 
   it('should highlight current language in dropdown', async () => {
-    localStorage.setItem('user', JSON.stringify({ preferredLanguage: 'es' }));
+    localStorage.setItem('user', JSON.stringify({ preferredLanguage: 'hi' }));
     
     render(<MockedLanguageSwitcher />);
     
@@ -220,8 +217,8 @@ describe('LanguageSwitcher Component', () => {
     });
     
     await waitFor(() => {
-      const spanishOption = screen.getByText('Español').closest('button');
-      expect(spanishOption).toHaveClass(/text-cyan-400|bg-slate-800/);
+      const hindiOption = screen.getByText('हिन्दी').closest('button');
+      expect(hindiOption).toHaveClass(/text-cyan-400|bg-slate-800/);
     });
   });
 });

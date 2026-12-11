@@ -1,10 +1,19 @@
+import { API_BASE_URL } from "../config.js";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GoogleLogin } from '@react-oauth/google';
 import OTPInput from "../components/OTPInput";
 
 export default function Signup() {
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    // Optional: the person who receives the medication summary emails
+    caregiverName: "",
+    caregiverEmail: "",
+    caregiverConsent: false,
+  });
   const [step, setStep] = useState(1); // 1: Info, 2: OTP
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
@@ -15,15 +24,23 @@ export default function Signup() {
   const [backupCodes, setBackupCodes] = useState([]);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, type, checked, value } = e.target;
+    setForm({ ...form, [name]: type === "checkbox" ? checked : value });
   };
 
   const handleSignupSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError("");
+
+    // A caregiver email is only stored together with consent to share.
+    if (form.caregiverEmail.trim() && !form.caregiverConsent) {
+      setError("Please tick the box to agree to share your medication summary with your caregiver, or clear the caregiver email.");
+      return;
+    }
+
+    setLoading(true);
     try {
-      const res = await fetch("http://localhost:8080/api/auth/signup", {
+      const res = await fetch(`${API_BASE_URL}/api/auth/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
@@ -46,7 +63,7 @@ export default function Signup() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("http://localhost:8080/api/auth/verify-otp", {
+      const res = await fetch(`${API_BASE_URL}/api/auth/verify-otp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: form.email, otp }),
@@ -75,7 +92,7 @@ export default function Signup() {
     if (resendTimer > 0) return;
     setError("");
     try {
-      const res = await fetch("http://localhost:8080/api/auth/resend-otp", {
+      const res = await fetch(`${API_BASE_URL}/api/auth/resend-otp`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: form.email }),
@@ -102,7 +119,7 @@ export default function Signup() {
 
   const handleGoogleSuccess = async (credentialResponse) => {
     try {
-      const res = await fetch("http://localhost:8080/api/auth/google", {
+      const res = await fetch(`${API_BASE_URL}/api/auth/google`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ credential: credentialResponse.credential })
@@ -121,8 +138,8 @@ export default function Signup() {
   };
 
   return (
-    <div className="flex items-center justify-center h-screen bg-gray-900 text-white p-4">
-      <div className="bg-gray-800 p-8 rounded-2xl w-full max-w-md shadow-2xl border border-gray-700">
+    <div className="flex items-center justify-center min-h-screen bg-gray-900 text-white p-4">
+      <div className="bg-gray-800 p-8 rounded-2xl w-full max-w-md shadow-2xl border border-gray-700 my-6">
         {step === 1 ? (
           <form onSubmit={handleSignupSubmit}>
             <h2 className="text-3xl font-extrabold mb-6 text-center text-blue-400">Join MedRemind</h2>
@@ -159,6 +176,55 @@ export default function Signup() {
                   onChange={handleChange}
                   required
                 />
+              </div>
+
+              {/* Caregiver (optional) */}
+              <div className="pt-4 border-t border-gray-700 space-y-4">
+                <div>
+                  <p className="text-sm font-semibold text-gray-200">Caregiver (optional)</p>
+                  <p className="text-xs text-gray-400 mt-1">
+                    A family member or caretaker who gets an email summary of the doses you took, skipped and missed.
+                    You can change or remove this later in Settings.
+                  </p>
+                </div>
+                <div>
+                  <label htmlFor="caregiverName" className="block text-sm font-medium text-gray-400 mb-1">Caregiver Name</label>
+                  <input
+                    id="caregiverName"
+                    name="caregiverName"
+                    value={form.caregiverName}
+                    placeholder="Jane Doe"
+                    maxLength={100}
+                    className="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all"
+                    onChange={handleChange}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="caregiverEmail" className="block text-sm font-medium text-gray-400 mb-1">Caregiver Email</label>
+                  <input
+                    id="caregiverEmail"
+                    name="caregiverEmail"
+                    type="email"
+                    value={form.caregiverEmail}
+                    placeholder="jane@example.com"
+                    maxLength={254}
+                    className="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all"
+                    onChange={handleChange}
+                  />
+                </div>
+                <label className="flex items-start gap-3 text-sm text-gray-300 cursor-pointer">
+                  <input
+                    name="caregiverConsent"
+                    type="checkbox"
+                    checked={form.caregiverConsent}
+                    onChange={handleChange}
+                    className="mt-1 h-4 w-4 rounded border-gray-600 bg-gray-700 text-blue-500 focus:ring-2 focus:ring-blue-500"
+                  />
+                  <span>
+                    I agree that MedRemind emails this person a summary of my medicines and the doses I took, skipped and missed.
+                    They first get one email asking them to confirm their address.
+                  </span>
+                </label>
               </div>
             </div>
             <button 

@@ -84,9 +84,11 @@ const getUserAndHealthData = async (userId) => {
 
 const generateReport = async (req, res) => {
     try{
-        const userId = req.body.user?.id || req.body.userId || req.user?._id;
-        console.log("userId: ",userId);
-        const { periodInDays = 30 } = req.body;     // time peeriod for which we generate the report
+        // The user comes from the login token (authMiddleware), never from the body.
+        const userId = String(req.user.id);
+        const requestedPeriod = Number.parseInt(req.body?.periodInDays, 10);
+        // time period for which we generate the report (1 to 365 days, default 30)
+        const periodInDays = Number.isFinite(requestedPeriod) ? Math.min(365, Math.max(1, requestedPeriod)) : 30;
 
         const startDate = new Date();
         const endDate = new Date();

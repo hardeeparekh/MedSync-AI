@@ -28,34 +28,34 @@ describe('Translation Controller API', () => {
   describe('POST /api/translate', () => {
     it('should translate single text', async () => {
       const translationService = await import('../src/services/translationService.js');
-      translationService.default.translateText = vi.fn().mockResolvedValue('Hola mundo');
+      translationService.default.translateText = vi.fn().mockResolvedValue('नमस्ते दुनिया');
 
       const response = await request(app)
         .post('/api/translate')
         .send({
           text: 'Hello world',
-          targetLanguage: 'es',
+          targetLanguage: 'hi',
           context: 'general'
         });
 
       expect(response.status).toBe(200);
-      expect(response.body).toHaveProperty('translatedText', 'Hola mundo');
+      expect(response.body).toHaveProperty('translatedText', 'नमस्ते दुनिया');
     });
 
     it('should translate batch of texts', async () => {
       const translationService = await import('../src/services/translationService.js');
-      translationService.default.translateBatch = vi.fn().mockResolvedValue(['Hola', 'Adiós', 'Gracias']);
+      translationService.default.translateBatch = vi.fn().mockResolvedValue(['नमस्ते', 'अलविदा', 'धन्यवाद']);
 
       const response = await request(app)
         .post('/api/translate')
         .send({
           texts: ['Hello', 'Goodbye', 'Thank you'],
-          targetLanguages: ['es', 'es', 'es']
+          targetLanguages: ['hi', 'hi', 'hi']
         });
 
       expect(response.status).toBe(200);
       expect(response.body).toHaveProperty('translatedTexts');
-      expect(response.body.translatedTexts).toEqual(['Hola', 'Adiós', 'Gracias']);
+      expect(response.body.translatedTexts).toEqual(['नमस्ते', 'अलविदा', 'धन्यवाद']);
     });
 
     it('should return 400 for missing parameters', async () => {
@@ -75,7 +75,7 @@ describe('Translation Controller API', () => {
         .post('/api/translate')
         .send({
           text: 'Hello',
-          targetLanguage: 'es'
+          targetLanguage: 'hi'
         });
 
       expect(response.status).toBe(500);
@@ -101,14 +101,14 @@ describe('Translation Controller API', () => {
         .post('/api/translate')
         .send({
           text: 'Take aspirin 500mg',
-          targetLanguage: 'es',
+          targetLanguage: 'hi',
           context: 'medication'
         });
 
       expect(response.status).toBe(200);
       expect(translationService.default.translateText).toHaveBeenCalledWith(
         'Take aspirin 500mg',
-        'es',
+        'hi',
         'medication'
       );
     });
@@ -139,7 +139,7 @@ describe('Translation Controller API', () => {
     it('should return user preferred language', async () => {
       const User = await import('../src/models/User.js');
       User.default.findById = vi.fn().mockResolvedValue({
-        preferredLanguage: 'es'
+        preferredLanguage: 'hi'
       });
 
       const response = await request(app)
@@ -147,7 +147,7 @@ describe('Translation Controller API', () => {
         .set('Authorization', 'Bearer test-token');
 
       expect(response.status).toBe(200);
-      expect(response.body).toHaveProperty('preferredLanguage', 'es');
+      expect(response.body).toHaveProperty('preferredLanguage', 'hi');
     });
 
     it('should return 404 for non-existent user', async () => {
@@ -166,17 +166,17 @@ describe('Translation Controller API', () => {
     it('should update user language preference', async () => {
       const User = await import('../src/models/User.js');
       User.default.findByIdAndUpdate = vi.fn().mockResolvedValue({
-        preferredLanguage: 'es'
+        preferredLanguage: 'hi'
       });
 
       const response = await request(app)
         .put('/api/languages/user')
         .set('Authorization', 'Bearer test-token')
-        .send({ language: 'es' });
+        .send({ language: 'hi' });
 
       expect(response.status).toBe(200);
       expect(response.body).toHaveProperty('success', true);
-      expect(response.body).toHaveProperty('preferredLanguage', 'es');
+      expect(response.body).toHaveProperty('preferredLanguage', 'hi');
     });
 
     it('should reject invalid language codes', async () => {
@@ -199,7 +199,7 @@ describe('Translation Controller API', () => {
 
       const response = await request(appNoAuth)
         .put('/api/languages/user')
-        .send({ language: 'es' });
+        .send({ language: 'hi' });
 
       expect(response.status).toBe(401);
     });
@@ -208,12 +208,12 @@ describe('Translation Controller API', () => {
   describe('rate limiting and performance', () => {
     it('should handle concurrent translation requests', async () => {
       const translationService = await import('../src/services/translationService.js');
-      translationService.default.translateText = vi.fn().mockResolvedValue('Hola');
+      translationService.default.translateText = vi.fn().mockResolvedValue('नमस्ते');
 
       const requests = Array(10).fill(null).map(() =>
         request(app)
           .post('/api/translate')
-          .send({ text: 'Hello', targetLanguage: 'es' })
+          .send({ text: 'Hello', targetLanguage: 'hi' })
       );
 
       const responses = await Promise.all(requests);
@@ -225,13 +225,13 @@ describe('Translation Controller API', () => {
 
     it('should respond within acceptable time (<500ms)', async () => {
       const translationService = await import('../src/services/translationService.js');
-      translationService.default.translateText = vi.fn().mockResolvedValue('Hola');
+      translationService.default.translateText = vi.fn().mockResolvedValue('नमस्ते');
 
       const start = Date.now();
       
       await request(app)
         .post('/api/translate')
-        .send({ text: 'Hello', targetLanguage: 'es' });
+        .send({ text: 'Hello', targetLanguage: 'hi' });
       
       const duration = Date.now() - start;
       expect(duration).toBeLessThan(500);

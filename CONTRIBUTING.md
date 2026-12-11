@@ -156,10 +156,18 @@ npm run dev  # Starts at http://localhost:8080
 
 **Backend (`server/.env`):**
 - `PORT` - Server port (default: 8080)
+- `HOST` - Address the server listens on (default: `127.0.0.1`, this machine only). Set `HOST=0.0.0.0` on a hosting platform or in a container that must accept outside traffic
+- `BREVO_API_KEY` - API key from [Brevo](https://www.brevo.com). When it is set, the signup code and the caregiver summary emails are sent through Brevo over HTTPS
+- `MAIL_FROM_EMAIL` - The address emails are sent from. With Brevo it is required and must be a sender verified in your Brevo account
+- `MAIL_FROM_NAME` - Optional. The sender name shown to the reader (default: `MedRemind`)
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` - Mail server used when `BREVO_API_KEY` is not set. Caregiver summaries are not sent unless email is set up one of the two ways
 - `MONGO_URI` - MongoDB connection string
 - `JWT_SECRET` - Secret key for JWT token signing
-- `GROQ_API_KEY` - API key for Groq LLM (required for AI agents)
-- `GEMINI_API_KEY` - API key for Google Gemini (optional, for AI agents)
+- `GEMINI_API_KEY` - API key for Google Gemini. When it is set, the AI agents, report analysis and translation use Gemini
+- `GROQ_API_KEY` - API key for Groq. Used when `GEMINI_API_KEY` is not set. One of the two keys is required for the AI features
+- `AI_PROVIDER` - Optional. `gemini` or `groq`, to pick the AI service when both keys are set
+- `GEMINI_MODEL`, `GEMINI_FAST_MODEL`, `GROQ_MODEL`, `GROQ_FAST_MODEL` - Optional. Model ids for chat and for short jobs (summaries, translation). The defaults are in `server/src/utils/aiModel.js`
+- `OPENFDA_API_KEY` - Optional. A free openFDA key raises the drug label lookup limit from 1,000 to 120,000 requests a day
 - `HUGGINGFACEHUB_API_KEY` - Hugging Face API key (optional)
 - `GOOGLE_CLIENT_ID` - Google OAuth2 client ID (for Calendar sync)
 - `GOOGLE_CLIENT_SECRET` - Google OAuth2 client secret
@@ -176,6 +184,19 @@ npm run dev  # Starts at http://localhost:8080
 - **Groq:** Sign up at [Groq](https://console.groq.com/) for LLM API access
 - **Google Gemini:** Get API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
 - **Google OAuth:** Create OAuth2 credentials in [Google Cloud Console](https://console.cloud.google.com/)
+
+### Drug interaction data
+
+The interaction check reads drug names from RxNorm and label text from openFDA. Both are free and need no setup.
+
+For severity ratings (major / moderate / minor), import the DDInter 2.0 data into your database once:
+
+```bash
+cd server
+npm run import:ddinter
+```
+
+The import downloads the files from [DDInter 2.0](https://ddinter2.scbdd.com/download/) and stores about 160,000 drug pairs. DDInter data is licensed [CC BY-NC-SA 4.0](https://ddinter2.scbdd.com/terms/): non-commercial use only, with credit to DDInter. The files are not part of this repository.
 
 For detailed security guidelines, see `SECURITY.md`.
 

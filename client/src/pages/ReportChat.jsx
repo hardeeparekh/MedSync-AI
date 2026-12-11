@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config.js";
 import React, { useState, useEffect, useRef } from 'react';
 import { Send, FileText, ChevronDown, User, Bot, Loader, Globe } from 'lucide-react';
 import { useLanguage } from '../hooks/useTranslation';
@@ -28,9 +29,14 @@ const ReportChat = () => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const fetchReports = async (user) => {
+  // The server reads the user from the login token.
+  const authConfig = () => ({
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+  });
+
+  const fetchReports = async () => {
     try {
-      const response = await axios.post('http://localhost:8080/api/agents/reports', { user: user });
+      const response = await axios.post(`${API_BASE_URL}/api/agents/reports`, {}, authConfig());
       setReports(response.data.reports);
     } catch (error) {
       console.error('Error fetching reports:', error);
@@ -65,10 +71,10 @@ const ReportChat = () => {
     setLoading(true);
 
     try {
-      const response = await axios.post('http://localhost:8080/api/agents/chat', {
+      const response = await axios.post(`${API_BASE_URL}/api/agents/chat`, {
         question: questionToSend,
         reportId: selectedReport._id
-      });
+      }, authConfig());
 
       let replyText = response.data.reply;
 

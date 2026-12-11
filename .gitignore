@@ -1,0 +1,14 @@
+# Environment files (keep .env.example templates)
+.env
+.env.*
+!.env.example
+
+# Dependencies & builds
+node_modules/
+dist/
+dist-ssr/
+
+# Logs & OS files
+logs/
+*.log
+.DS_Store

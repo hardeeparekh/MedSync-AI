@@ -194,6 +194,7 @@ MONGO_URI=mongodb://localhost:27017/medsync-ai
 JWT_SECRET=your_super_secret_jwt_key_change_this_in_production
 
 # AI/LLM API Keys
+# Gemini is used when GEMINI_API_KEY is set, otherwise Groq. One of the two is required.
 GROQ_API_KEY=your_groq_api_key
 GEMINI_API_KEY=your_gemini_api_key
 HUGGINGFACEHUB_API_KEY=your_huggingface_api_key
@@ -202,6 +203,17 @@ HUGGINGFACEHUB_API_KEY=your_huggingface_api_key
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
 GOOGLE_REDIRECT_URI=http://localhost:8080/api/oauth/callback
+
+# Email (signup code and caregiver summary)
+# Brevo is used when BREVO_API_KEY is set. MAIL_FROM_EMAIL must be a sender verified in Brevo.
+BREVO_API_KEY=your_brevo_api_key
+MAIL_FROM_EMAIL=your_verified_sender@example.com
+MAIL_FROM_NAME=MedRemind
+# Without a Brevo key, SMTP is used instead (for example Gmail with an app password):
+# SMTP_HOST=smtp.gmail.com
+# SMTP_PORT=587
+# SMTP_USER=
+# SMTP_PASS=
 
 # Report Analysis (optional)
 REPORT_API=your_report_service_api_key

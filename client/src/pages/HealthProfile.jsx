@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config.js";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -30,7 +31,7 @@ function HealthProfile() {
 
   const fetchProfile = async () => {
     try {
-      const res = await fetch("http://localhost:8080/api/health", {
+      const res = await fetch(`${API_BASE_URL}/api/health`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
@@ -132,7 +133,7 @@ function HealthProfile() {
     }
 
     try {
-      const res = await fetch("http://localhost:8080/api/health", {
+      const res = await fetch(`${API_BASE_URL}/api/health`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

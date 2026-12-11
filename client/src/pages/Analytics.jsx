@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config.js";
 import React, { useState, useEffect } from 'react';
 import { 
   TrendingUp, TrendingDown, Calendar, Clock, Pill, AlertCircle,
@@ -8,6 +9,7 @@ import {
   LineChart, Line, BarChart as ReBarChart, Bar, PieChart as RePieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer 
 } from 'recharts';
 import { useNavigate } from 'react-router-dom';
+
 
 // Move StatCard outside component to prevent recreation on every render
 const StatCard = ({ title, value, subtitle, icon: Icon, trend, color = 'orange' }) => {
@@ -68,33 +70,63 @@ export default function Analytics() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let uid = null;
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      try {
-        uid = JSON.parse(storedUser)?.id;
-      } catch (err) {
-        console.error("Failed to parse stored user", err);
-      }
-    }
-
-    if (!uid) {
-      console.warn("No user ID found");
+    // The server reads the user from the login token.
+    const token = localStorage.getItem("token");
+    if (!token || token === "null" || token === "undefined") {
+      console.warn("Not signed in");
       setLoading(false);
       return;
     }
 
-    fetch(`http://localhost:8080/api/analytics/${uid}`)
-      .then((res) => res.json())
+    // "7days" | "30days" | "90days" -> 7 | 30 | 90. Anything else uses 30.
+    const days = Number.parseInt(dateRange, 10) || 30;
+    let cancelled = false;
+
+    fetch(`${API_BASE_URL}/api/analytics?days=${days}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
       .then((apiData) => {
+        if (cancelled) return;
         setData(apiData);
         setLoading(false);
       })
       .catch((err) => {
+        if (cancelled) return;
         console.error(err);
         setLoading(false);
       });
-  }, []);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [dateRange]);
+
+  // Downloads the numbers on this page as a CSV file.
+  const handleExport = () => {
+    if (!data) return;
+
+    const quote = (value) => `"${String(value).replace(/"/g, '""')}"`;
+    const statuses = ['taken', 'delayed', 'skipped', 'missed', 'pending'];
+    const rows = [
+      ['Period', ...statuses.map((s) => s[0].toUpperCase() + s.slice(1))],
+      [`Last ${data.periodDays || 30} days`, ...statuses.map((s) => data[s] || 0)],
+      ...Object.entries(data.byDay || {}).map(([day, counts]) => [
+        day,
+        ...statuses.map((s) => counts?.[s] || 0),
+      ]),
+    ];
+    const csv = rows.map((row) => row.map(quote).join(',')).join('\r\n');
+
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `medremind-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
 
   if (loading) {
     return (
@@ -118,13 +150,15 @@ export default function Analytics() {
     );
   }
 
-  const totalDoses = data.taken + data.missed + data.delayed + data.pending;
+  const skippedDoses = data.skipped || 0;
+  const totalDoses = data.taken + data.missed + data.delayed + data.pending + skippedDoses;
   const adherenceRate = totalDoses > 0 ? ((data.taken / totalDoses) * 100).toFixed(1) : 0;
 
   const statusDistribution = [
     { name: 'Taken', value: data.taken, color: '#34d399' },
     { name: 'Missed', value: data.missed, color: '#f87171' },
     { name: 'Delayed', value: data.delayed, color: '#fbbf24' },
+    { name: 'Skipped', value: skippedDoses, color: '#38bdf8' },
     { name: 'Pending', value: data.pending, color: '#60a5fa' }
   ];
 
@@ -140,6 +174,7 @@ export default function Analytics() {
       taken: counts?.taken || 0,
       missed: counts?.missed || 0,
       delayed: counts?.delayed || 0,
+      skipped: counts?.skipped || 0,
       pending: counts?.pending || 0
     };
   });
@@ -247,7 +282,11 @@ export default function Analytics() {
             <ChevronDown className={`w-4 h-4 transition-transform ${showFilters ? 'rotate-180' : ''}`} />
           </button>
           
-          <button className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 rounded-xl transition-all font-semibold shadow-lg">
+          <button
+            onClick={handleExport}
+            title="Download these numbers as a CSV file"
+            className="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 rounded-xl transition-all font-semibold shadow-lg"
+          >
             <Download className="w-5 h-5" />
             <span>Export</span>
           </button>
@@ -394,6 +433,7 @@ export default function Analytics() {
               <Bar dataKey="taken" fill="#34d399" radius={[6, 6, 0, 0]} minPointSize={5} />
               <Bar dataKey="missed" fill="#f87171" radius={[6, 6, 0, 0]} minPointSize={5} />
               <Bar dataKey="delayed" fill="#fbbf24" radius={[6, 6, 0, 0]} minPointSize={5} />
+              <Bar dataKey="skipped" fill="#38bdf8" radius={[6, 6, 0, 0]} minPointSize={5} />
               <Bar dataKey="pending" fill="#60a5fa" radius={[6, 6, 0, 0]} minPointSize={5} />
             </ReBarChart>
           </ResponsiveContainer>
@@ -462,6 +502,22 @@ export default function Analytics() {
             <div 
               className="bg-gradient-to-r from-blue-500 to-cyan-500 h-2 rounded-full transition-all"
               style={{ width: `${totalDoses > 0 ? (data.pending / totalDoses * 100) : 0}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="bg-slate-900/70 backdrop-blur-xl rounded-2xl p-6 border border-slate-700/50">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 bg-gradient-to-br from-sky-500/30 to-blue-500/30 rounded-xl flex items-center justify-center">
+              <XCircle className="w-6 h-6 text-sky-400" />
+            </div>
+            <h3 className="font-bold text-white">Skipped</h3>
+          </div>
+          <p className="text-3xl font-bold text-white mb-2">{skippedDoses}</p>
+          <div className="w-full bg-slate-700/50 rounded-full h-2">
+            <div 
+              className="bg-gradient-to-r from-sky-500 to-blue-500 h-2 rounded-full transition-all"
+              style={{ width: `${totalDoses > 0 ? (skippedDoses / totalDoses * 100) : 0}%` }}
             />
           </div>
         </div>

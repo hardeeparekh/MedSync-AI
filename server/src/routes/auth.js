@@ -3,17 +3,34 @@ import { google } from "googleapis";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
-import startNotificationScheduler from "../api/notificationController.js";
+import startNotificationScheduler from "../services/reminderScheduler.js";
 import { generateOTP } from "../utils/otpUtils.js";
 import { sendOTPEmail } from "../services/emailService.js";
+import { parseCaregiverInput } from "../utils/caregiverValidation.js";
+import { sendCaregiverConfirmation } from "../services/caregiverVerification.js";
 
 const router = express.Router();
 
 
 // Signup
+// Optional caregiver fields: caregiverName, caregiverEmail, caregiverConsent.
+// A caregiver email is stored only together with consent to share.
 router.post("/signup", async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, caregiverName, caregiverEmail, caregiverConsent } = req.body || {};
+
+    if (typeof name !== "string" || typeof email !== "string" || typeof password !== "string"
+      || !name.trim() || !email.trim() || !password) {
+      return res.status(400).json({ message: "Name, email and password are required" });
+    }
+
+    const parsedCaregiver = parseCaregiverInput(
+      { name: caregiverName, email: caregiverEmail, consent: caregiverConsent },
+      { requireConsent: true }
+    );
+    if (!parsedCaregiver.ok) {
+      return res.status(400).json({ message: parsedCaregiver.message });
+    }
 
     let user = await User.findOne({ email });
     if (user) return res.status(400).json({ message: "User already exists" });
@@ -32,6 +49,10 @@ router.post("/signup", async (req, res) => {
       otpExpiresAt,
       isVerified: false
     });
+
+    if (parsedCaregiver.caregiver) {
+      user.caregiver = { ...parsedCaregiver.caregiver, consentAt: new Date() };
+    }
 
     await user.save();
 
@@ -90,12 +111,22 @@ router.post("/login", async (req, res) => {
 // Verify OTP
 router.post("/verify-otp", async (req, res) => {
   try {
-    const { email, otp } = req.body;
+    const { email, otp } = req.body || {};
+    // Plain text only: an object here would be read as a database query.
+    if (typeof email !== "string" || typeof otp !== "string" || !email || !otp) {
+      return res.status(400).json({ message: "Email and OTP are required" });
+    }
     const user = await User.findOne({ email });
 
     if (!user) return res.status(404).json({ message: "User not found" });
 
     if (user.isVerified) return res.status(400).json({ message: "User already verified" });
+
+    // After five wrong codes this code is dead, also for a correct guess.
+    // "Resend OTP" issues a new one.
+    if (user.otpRetryCount >= 5) {
+      return res.status(400).json({ message: "Too many failed attempts. Please request a new OTP." });
+    }
 
     if (user.otpCode !== otp) {
       user.otpRetryCount += 1;
@@ -120,6 +151,14 @@ router.post("/verify-otp", async (req, res) => {
     user.otpRetryCount = 0;
     user.backupCodes = backupCodes;
     await user.save();
+
+    // The account is real now: ask the caregiver named at sign up to confirm
+    // their address. A failure here must not fail the verification.
+    try {
+      await sendCaregiverConfirmation(user);
+    } catch (confirmError) {
+      console.error("Could not send the caregiver confirmation email:", confirmError.message);
+    }
 
     startNotificationScheduler({ user: { id: user._id, name: user.name, email: user.email } });
 

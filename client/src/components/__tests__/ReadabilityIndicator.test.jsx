@@ -174,7 +174,7 @@ describe('ReadabilityIndicator Component', () => {
 
   describe('internationalization', () => {
     it('should display correctly for different languages', () => {
-      render(<ReadabilityIndicator grade={8} language="es" />);
+      render(<ReadabilityIndicator grade={8} language="hi" />);
       expect(screen.getByText(/grade 8/i)).toBeInTheDocument();
     });
 

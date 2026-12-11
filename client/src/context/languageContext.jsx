@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config.js";
 import React, { createContext, useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 
@@ -9,7 +10,6 @@ export const LanguageProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
   // Fetch user's preferred language on mount
   useEffect(() => {

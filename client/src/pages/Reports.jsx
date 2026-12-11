@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config.js";
 import React, { useState, useEffect } from "react";
 import { useLanguage } from "../hooks/useTranslation";
 import { Globe } from "lucide-react";
@@ -23,7 +24,7 @@ const Reports = () => {
       const token = localStorage.getItem("token");
       const user = JSON.parse(localStorage.getItem("user"));
       const userId = user?.id || user?._id;
-      const res = await fetch("http://localhost:8080/api/report", {
+      const res = await fetch(`${API_BASE_URL}/api/report`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

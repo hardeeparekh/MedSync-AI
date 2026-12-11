@@ -1,12 +1,19 @@
 import Medication from "../models/medicineModel.js";
 import { addMedicineToGoogleCalendar } from "../utils/googleCalendar.js";
-import startNotificationScheduler from "./notificationController.js";
+import startNotificationScheduler from "../services/reminderScheduler.js";
 import translationService from "../services/translationService.js";
 import { checkDrugInteractions } from "../utils/drugInteractionChecker.js";
+import { normalizeReportDays } from "../services/adherenceService.js";
+import { forecastStock, parseStockCount } from "../services/stockService.js";
 
 export const addMedication = async (req, res) => {
   try {
-    const { medication, localuser } = req.body;
+    // The user comes from the login token (authMiddleware), never from the body.
+    const userId = String(req.user.id);
+    const { medication } = req.body || {};
+    if (!medication || typeof medication !== "object") {
+      return res.status(400).json({ success: false, message: "Medication details are required" });
+    }
     const {
       pillName,
       pillDescription,
@@ -20,11 +27,19 @@ export const addMedication = async (req, res) => {
       prescriptionId,
       adherenceHistory,
       notes,
+      caregiverReportDays,
+      stockCount,
       overrideInteractionWarning = false,
     } = medication;
 
+    // Doses in stock: optional. Empty means stock is not tracked.
+    const parsedStock = parseStockCount(stockCount);
+    if (!parsedStock.ok) {
+      return res.status(400).json({ success: false, message: parsedStock.message });
+    }
+
     // ─── SAFETY SHIELD ────────────────────────────────────────────────────────
-    const existingMedications = await Medication.find({ userId: localuser.id }).select("pillName");
+    const existingMedications = await Medication.find({ userId }).select("pillName");
     const existingNames = existingMedications.map((m) => m.pillName);
 
     if (existingNames.length > 0 && !overrideInteractionWarning) {
@@ -50,22 +65,21 @@ export const addMedication = async (req, res) => {
     if (pillDescription && pillDescription.trim().length > 0) {
       try {
         const translations = await translationService.translateBatch(
-          [pillDescription, pillDescription],
-          ["es", "hi"],
+          [pillDescription],
+          ["hi"],
           "medication"
         );
         translatedInstructions = {
-          es: translations[0] || pillDescription,
-          hi: translations[1] || pillDescription,
+          hi: translations[0] || pillDescription,
         };
       } catch (translationError) {
         console.error("⚠️ Translation failed, storing original only:", translationError);
-        translatedInstructions = { es: pillDescription, hi: pillDescription };
+        translatedInstructions = { hi: pillDescription };
       }
     }
 
     const sampleMedicine = new Medication({
-      userId: localuser.id,
+      userId,
       pillName,
       pillDescription,
       originalInstructions: pillDescription || "",
@@ -80,21 +94,26 @@ export const addMedication = async (req, res) => {
       prescriptionId,
       adherenceHistory,
       notes,
+      // Days between caregiver summaries for this medicine (1 to 90, default 7).
+      caregiverReportDays: normalizeReportDays(caregiverReportDays),
+      // Doses the user has now. A refill reminder is sent when they will run out within 5 days.
+      stockCount: parsedStock.stockCount,
     });
+
+    // A count that is already low was typed in just now, so no reminder is sent for it.
+    sampleMedicine.refillReminderSent = forecastStock(sampleMedicine, new Date()).lowStock;
 
     await sampleMedicine.save();
 
     let calendarSyncStatus = { synced: false, reason: "not_connected" };
     try {
-      calendarSyncStatus = await addMedicineToGoogleCalendar(localuser.id, sampleMedicine);
+      calendarSyncStatus = await addMedicineToGoogleCalendar(userId, sampleMedicine);
     } catch (calendarError) {
       console.warn(`[Add Medicine] Google Calendar sync skipped/failed:`, calendarError.message);
       calendarSyncStatus = { synced: false, error: calendarError.message };
     }
 
-    startNotificationScheduler({
-      user: { id: localuser.id, name: localuser.name, email: localuser.email },
-    });
+    startNotificationScheduler({ user: { id: userId } });
 
     return res.status(201).json({
       success: true,

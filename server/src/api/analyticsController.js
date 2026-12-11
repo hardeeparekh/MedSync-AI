@@ -1,66 +1,69 @@
 import Medication from "../models/medicineModel.js";
+import { addDays, doseOutcomes, startOfDay } from "../services/adherenceService.js";
 
+const DEFAULT_DAYS = 30;
+const MAX_DAYS = 365;
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+const emptyCounts = () => ({ taken: 0, missed: 0, delayed: 0, skipped: 0, pending: 0 });
+
+/**
+ * GET /api/analytics            (optional ?days=7|30|90, default 30)
+ * GET /api/analytics/:userId    (kept for older links; the id must be the signed-in user's)
+ *
+ * Counts every scheduled dose in the period once, from the dose log:
+ *   taken / delayed / skipped / missed - as logged
+ *   missed also includes doses on finished days that nobody logged
+ *   pending - today's doses that are not logged yet
+ */
 export const getUserAnalytics = async (req, res) => {
   try {
-    const { userId } = req.params;
+    const userId = String(req.user.id);
 
-    const meds = await Medication.find({ userId });
+    // The user is the one in the login token. An id in the URL cannot select another user.
+    if (req.params.userId && String(req.params.userId) !== userId) {
+      return res.status(403).json({ error: "You can only view your own analytics" });
+    }
 
-    console.log("Fetching analytics for user:", userId);
-    console.log("Found meds:", meds.length);
-    console.log("Fetched meds:", JSON.stringify(meds, null, 2));
+    const requestedDays = Number.parseInt(req.query.days, 10);
+    const periodDays = Number.isFinite(requestedDays)
+      ? Math.min(MAX_DAYS, Math.max(1, requestedDays))
+      : DEFAULT_DAYS;
 
-    const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
-    let analytics = {
-      taken: 0,
-      missed: 0,
-      delayed: 0,
-      pending: 0,
-      byDay: {}
-    };
+    const today = startOfDay(new Date());
+    const from = addDays(today, -(periodDays - 1));
+    const todayTime = today.getTime();
 
-    // Initialize byDay counts
-    days.forEach(day => {
-      analytics.byDay[day] = { taken:0, missed:0, delayed:0, pending:0 };
+    const meds = await Medication.find({ userId }).lean();
+
+    const analytics = { ...emptyCounts(), byDay: {}, periodDays };
+    WEEKDAYS.forEach((day) => {
+      analytics.byDay[day] = emptyCounts();
     });
 
-    meds.forEach(med => {
+    meds.forEach((med) => {
       try {
-        // Count planned doses
-        med.dosageDays.forEach(day => {
-          med.dosageTimes.forEach(dt => {
-            const status = dt.status || "pending";
-            analytics[status] = (analytics[status] || 0) + 1;
-
-            const shortDay = day.slice(0,3); // "Wednesday" -> "Wed"
-            if (analytics.byDay[shortDay]) {
-              analytics.byDay[shortDay][status] = 
-                (analytics.byDay[shortDay][status] || 0) + 1;
-            }
-          });
-        });
-
-        // Count actual adherence
-        med.adherenceHistory.forEach(entry => {
-          const dateObj = new Date(entry.date);
-          const dayName = dateObj.toLocaleDateString("en-US", { weekday: "short" });
-          analytics[entry.status] = (analytics[entry.status] || 0) + 1;
-          if (analytics.byDay[dayName]) {
-            analytics.byDay[dayName][entry.status] = 
-              (analytics.byDay[dayName][entry.status] || 0) + 1;
+        for (const dose of doseOutcomes(med, from, today)) {
+          let status = dose.status;
+          if (status === "unlogged") {
+            status = dose.day.getTime() === todayTime ? "pending" : "missed";
           }
-        });
 
+          analytics[status] += 1;
+
+          const weekday = dose.day.toLocaleDateString("en-US", { weekday: "short" });
+          if (analytics.byDay[weekday]) {
+            analytics.byDay[weekday][status] += 1;
+          }
+        }
       } catch (err) {
-        console.error("Error processing med:", med._id, err);
+        console.error("Error processing med for analytics:", med._id, err.message);
       }
     });
 
-    // Send response after processing all meds
     res.json(analytics);
-
   } catch (err) {
-    console.error(err);
+    console.error("Failed to fetch analytics:", err.message);
     res.status(500).json({ error: "Failed to fetch analytics" });
   }
 };

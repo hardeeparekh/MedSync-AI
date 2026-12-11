@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import socketService from '../services/socketService';
+import { getToken } from '../services/session.js';
 
 const SocketContext = createContext();
 
@@ -16,19 +17,28 @@ export const SocketProvider = ({ children }) => {
   const [connected, setConnected] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
+  // The login token, watched so the connection follows sign-in and sign-out.
+  // The user signs in after the site has loaded, without a page reload.
+  const [token, setToken] = useState(() => getToken());
+
+  useEffect(() => {
+    const check = () => setToken(getToken());
+    const interval = setInterval(check, 1000);
+    window.addEventListener('storage', check); // sign-in or sign-out in another tab
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('storage', check);
+    };
+  }, []);
+
   useEffect(() => {
     // ── JWT guard ────────────────────────────────────────────────────────
     // Don't attempt a socket connection without a valid token —
     // this is what caused the WebSocket auth errors.
-    const token = localStorage.getItem("token");
-    const tokenValid =
-      token &&
-      token !== "null" &&
-      token !== "undefined" &&
-      token.trim() !== "";
-
-    if (!tokenValid) {
-      console.warn("SocketProvider: no valid token found, skipping connection.");
+    if (!token) {
+      setConnected(false);
+      setNotifications([]);
+      setUnreadCount(0);
       return;
     }
     // ────────────────────────────────────────────────────────────────────
@@ -68,7 +78,7 @@ export const SocketProvider = ({ children }) => {
       unsubscribe();
       socketService.disconnect();
     };
-  }, []); // re-runs on mount; token is checked at that point
+  }, [token]); // connects on sign-in, disconnects on sign-out
 
   // Request notification permission on mount
   useEffect(() => {

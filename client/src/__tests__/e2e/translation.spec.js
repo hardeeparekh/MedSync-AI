@@ -15,8 +15,8 @@ test.describe('Multilingual Translation E2E', () => {
     await page.click('[title="Settings"]');
     await page.waitForURL('**/settings');
 
-    // Change language to Spanish
-    await page.selectOption('select[aria-label="Preferred Language"]', 'es');
+    // Change language to Hindi
+    await page.selectOption('select[aria-label="Preferred Language"]', 'hi');
     
     // Save settings
     await page.click('button:has-text("Save Settings")');
@@ -26,40 +26,40 @@ test.describe('Multilingual Translation E2E', () => {
 
     // Verify language was saved
     const selectedLanguage = await page.inputValue('select[aria-label="Preferred Language"]');
-    expect(selectedLanguage).toBe('es');
+    expect(selectedLanguage).toBe('hi');
   });
 
   test('User can switch language using navbar dropdown', async ({ page }) => {
     // Click language switcher
     await page.click('[title="Language settings"]');
     
-    // Select Spanish
-    await page.click('text=Español');
+    // Select Hindi
+    await page.click('text=हिन्दी');
     
     // Wait for language to change
     await page.waitForTimeout(500);
     
     // Verify language changed in dropdown
     await page.click('[title="Language settings"]');
-    const spanishOption = page.locator('text=Español').first();
-    await expect(spanishOption).toHaveClass(/text-cyan-400/);
+    const hindiOption = page.locator('text=हिन्दी').first();
+    await expect(hindiOption).toHaveClass(/text-cyan-400/);
   });
 
   test('Medication instructions appear in selected language', async ({ page }) => {
-    // Change to Spanish
+    // Change to Hindi
     await page.goto('http://localhost:5173/settings');
-    await page.selectOption('select[aria-label="Preferred Language"]', 'es');
+    await page.selectOption('select[aria-label="Preferred Language"]', 'hi');
     await page.click('button:has-text("Save Settings")');
     
     // Navigate to dashboard
     await page.goto('http://localhost:5173/dashboard');
     
-    // Check if medications show Spanish text
+    // Check if medications show Hindi text
     const medicationCard = page.locator('.medication-card').first();
     const instructionText = await medicationCard.locator('.instructions').textContent();
     
-    // Should contain Spanish words
-    expect(instructionText).toMatch(/tomar|toma|después|antes|veces/i);
+    // Should contain Hindi words
+    expect(instructionText).toMatch(/लें|बाद|पहले|बार/);
   });
 
   test('User can toggle between original and translated instructions', async ({ page }) => {
@@ -70,8 +70,8 @@ test.describe('Multilingual Translation E2E', () => {
     const toggleButton = page.locator('button:has-text("EN")').first();
     await toggleButton.click();
     
-    // Should now show ES
-    await expect(toggleButton).toHaveText(/ES|HI/);
+    // Should now show HI
+    await expect(toggleButton).toHaveText(/HI/);
     
     // Click again to toggle back
     await toggleButton.click();
@@ -88,8 +88,6 @@ test.describe('Multilingual Translation E2E', () => {
     await page.waitForTimeout(1500); // Debounce delay
     
     // Check if translation previews appear
-    const spanishPreview = page.locator('text=/Español/i');
-    await expect(spanishPreview).toBeVisible();
     
     const hindiPreview = page.locator('text=/हिन्दी/i');
     await expect(hindiPreview).toBeVisible();
@@ -99,7 +97,7 @@ test.describe('Multilingual Translation E2E', () => {
     await page.goto('http://localhost:5173/report-analysis');
     
     // Select language
-    await page.selectOption('select[aria-label="Language"]', 'es');
+    await page.selectOption('select[aria-label="Language"]', 'hi');
     
     // Upload a report (mock file)
     await page.setInputFiles('input[type="file"]', {
@@ -140,16 +138,16 @@ test.describe('Multilingual Translation E2E', () => {
     await page.selectOption('select[aria-label="Select Report"]', { index: 0 });
     
     // Select language
-    await page.selectOption('select[aria-label="Language"]', 'es');
+    await page.selectOption('select[aria-label="Language"]', 'hi');
     
     // Ask a question
-    await page.fill('input[placeholder*="question"]', '¿Cuál es mi nivel de glucosa?');
+    await page.fill('input[placeholder*="question"]', 'मेरा ग्लूकोज़ स्तर क्या है?');
     await page.click('button[type="submit"]');
     
     // Wait for response
     await page.waitForSelector('.chat-message.assistant', { timeout: 5000 });
     
-    // Response should be in Spanish
+    // Response should be in Hindi
     const response = await page.locator('.chat-message.assistant').last().textContent();
     expect(response).toMatch(/glucosa|nivel|sangre|resultado/i);
   });
@@ -173,16 +171,16 @@ test.describe('Multilingual Translation E2E', () => {
   test('Settings persist across page reloads', async ({ page }) => {
     // Change language
     await page.goto('http://localhost:5173/settings');
-    await page.selectOption('select[aria-label="Preferred Language"]', 'es');
+    await page.selectOption('select[aria-label="Preferred Language"]', 'hi');
     await page.click('button:has-text("Save Settings")');
     await page.waitForTimeout(500);
     
     // Reload page
     await page.reload();
     
-    // Language should still be Spanish
+    // Language should still be Hindi
     const selectedLanguage = await page.inputValue('select[aria-label="Preferred Language"]');
-    expect(selectedLanguage).toBe('es');
+    expect(selectedLanguage).toBe('hi');
   });
 
   test('Auto-translate setting is respected', async ({ page }) => {
@@ -211,7 +209,7 @@ test.describe('Multilingual Translation E2E', () => {
     await page.route('**/api/translate', route => route.abort());
     
     await page.goto('http://localhost:5173/settings');
-    await page.selectOption('select[aria-label="Preferred Language"]', 'es');
+    await page.selectOption('select[aria-label="Preferred Language"]', 'hi');
     await page.click('button:has-text("Save Settings")');
     
     // Should show error message
@@ -252,12 +250,12 @@ test.describe('Multilingual Translation E2E', () => {
     await expect(dropdown).toBeVisible();
     
     // Select language
-    await page.click('text=Español');
+    await page.click('text=हिन्दी');
     await page.waitForTimeout(500);
     
     // Verify change
     await page.click('[title="Language settings"]');
-    await expect(page.locator('text=Español').first()).toHaveClass(/text-cyan-400/);
+    await expect(page.locator('text=हिन्दी').first()).toHaveClass(/text-cyan-400/);
   });
 });
 
@@ -273,7 +271,7 @@ test.describe('Performance Tests', () => {
     
     // Change language
     await page.click('[title="Language settings"]');
-    await page.click('text=Español');
+    await page.click('text=हिन्दी');
     
     const duration = Date.now() - start;
     expect(duration).toBeLessThan(500);

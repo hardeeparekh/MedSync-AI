@@ -58,7 +58,7 @@ export const updateUserPreferences = async (req, res) => {
 
     // Validate language code if provided
     if (updates.preferredLanguage) {
-      const validLanguages = ['en', 'es', 'hi'];
+      const validLanguages = ['en', 'hi'];
       if (!validLanguages.includes(updates.preferredLanguage)) {
         return res.status(400).json({ error: "Invalid language code" });
       }

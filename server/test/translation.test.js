@@ -18,25 +18,25 @@ describe('Translation Service', () => {
   });
 
   describe('translateText', () => {
-    it('should translate simple English to Spanish', async () => {
+    it('should translate simple English to Hindi', async () => {
       const mockResponse = {
         data: {
           data: {
-            translations: [{ translatedText: 'Hola mundo' }]
+            translations: [{ translatedText: 'नमस्ते दुनिया' }]
           }
         }
       };
       axios.post.mockResolvedValue(mockResponse);
 
-      const result = await translationService.translateText('Hello world', 'es');
+      const result = await translationService.translateText('Hello world', 'hi');
 
       expect(result.success).toBe(true);
-      expect(result.translatedText).toBe('Hola mundo');
+      expect(result.translatedText).toBe('नमस्ते दुनिया');
       expect(axios.post).toHaveBeenCalledWith(
         expect.stringContaining('translate.googleapis.com'),
         expect.objectContaining({
           q: 'Hello world',
-          target: 'es',
+          target: 'hi',
           source: 'en'
         }),
         expect.any(Object)
@@ -63,13 +63,13 @@ describe('Translation Service', () => {
       const mockResponse = {
         data: {
           data: {
-            translations: [{ translatedText: 'Tome aspirina 500mg dos veces al día' }]
+            translations: [{ translatedText: 'एस्पिरिन 500mg दिन में दो बार लें' }]
           }
         }
       };
       axios.post.mockResolvedValue(mockResponse);
 
-      const result = await translationService.translateText(text, 'es', 'medication');
+      const result = await translationService.translateText(text, 'hi', 'medication');
 
       expect(result).toContain('aspirina');
       expect(result).toContain('500mg');
@@ -79,20 +79,20 @@ describe('Translation Service', () => {
       const mockResponse = {
         data: {
           data: {
-            translations: [{ translatedText: 'Hola' }]
+            translations: [{ translatedText: 'नमस्ते' }]
           }
         }
       };
       axios.post.mockResolvedValue(mockResponse);
 
       // First call
-      const result1 = await translationService.translateText('Hello', 'es');
-      expect(result1).toBe('Hola');
+      const result1 = await translationService.translateText('Hello', 'hi');
+      expect(result1).toBe('नमस्ते');
       expect(axios.post).toHaveBeenCalledTimes(1);
 
       // Second call should use cache
-      const result2 = await translationService.translateText('Hello', 'es');
-      expect(result2).toBe('Hola');
+      const result2 = await translationService.translateText('Hello', 'hi');
+      expect(result2).toBe('नमस्ते');
       expect(axios.post).toHaveBeenCalledTimes(1); // Still 1, not 2
     });
 
@@ -103,22 +103,22 @@ describe('Translation Service', () => {
         .mockResolvedValueOnce({
           data: {
             data: {
-              translations: [{ translatedText: 'Hola' }]
+              translations: [{ translatedText: 'नमस्ते' }]
             }
           }
         });
 
-      const result = await translationService.translateText('Hello', 'es');
+      const result = await translationService.translateText('Hello', 'hi');
 
       expect(result.success).toBe(true);
-      expect(result.translatedText).toBe('Hola');
+      expect(result.translatedText).toBe('नमस्ते');
       expect(axios.post).toHaveBeenCalledTimes(3); // 2 failures + 1 success
     });
 
     it('should return original text after max retries', async () => {
       axios.post.mockRejectedValue(new Error('Network error'));
 
-      const result = await translationService.translateText('Hello', 'es');
+      const result = await translationService.translateText('Hello', 'hi');
 
       expect(result.success).toBe(false); // Fallback to original
       expect(result.translatedText).toBe('Hello');
@@ -128,7 +128,7 @@ describe('Translation Service', () => {
     });
 
     it('should handle empty strings', async () => {
-      const result = await translationService.translateText('', 'es');
+      const result = await translationService.translateText('', 'hi');
 
       expect(result.success).toBe(true);
       expect(result.translatedText).toBe('');
@@ -146,7 +146,7 @@ describe('Translation Service', () => {
       };
       axios.post.mockResolvedValue(mockResponse);
 
-      const result = await translationService.translateText(longText, 'es');
+      const result = await translationService.translateText(longText, 'hi');
 
       expect(result).toBe('Translated long text');
       expect(axios.post).toHaveBeenCalled();
@@ -157,16 +157,16 @@ describe('Translation Service', () => {
       const mockResponse = {
         data: {
           data: {
-            translations: [{ translatedText: 'Prueba: 100mg/día (mañana y tarde)' }]
+            translations: [{ translatedText: 'परीक्षण: 100mg/दिन (सुबह और शाम)' }]
           }
         }
       };
       axios.post.mockResolvedValue(mockResponse);
 
-      const result = await translationService.translateText(text, 'es');
+      const result = await translationService.translateText(text, 'hi');
 
       expect(result).toContain('100mg');
-      expect(result).toContain('día');
+      expect(result).toContain('दिन');
     });
   });
 
@@ -177,37 +177,37 @@ describe('Translation Service', () => {
         data: {
           data: {
             translations: [
-              { translatedText: 'Hola' },
-              { translatedText: 'Adiós' },
-              { translatedText: 'Gracias' }
+              { translatedText: 'नमस्ते' },
+              { translatedText: 'अलविदा' },
+              { translatedText: 'धन्यवाद' }
             ]
           }
         }
       };
       axios.post.mockResolvedValue(mockResponse);
 
-      const results = await translationService.translateBatch(texts, ['es', 'es', 'es']);
+      const results = await translationService.translateBatch(texts, ['hi', 'hi', 'hi']);
 
-      expect(results).toEqual(['Hola', 'Adiós', 'Gracias']);
+      expect(results).toEqual(['नमस्ते', 'अलविदा', 'धन्यवाद']);
       expect(axios.post).toHaveBeenCalledTimes(1); // Batch call
     });
 
     it('should handle mixed cache hits and misses', async () => {
       // Pre-cache one translation
-      translationService.cache.set('en-es-Hello', 'Hola');
+      translationService.cache.set('en-hi-Hello', 'नमस्ते');
 
       const mockResponse = {
         data: {
           data: {
-            translations: [{ translatedText: 'Adiós' }]
+            translations: [{ translatedText: 'अलविदा' }]
           }
         }
       };
       axios.post.mockResolvedValue(mockResponse);
 
-      const results = await translationService.translateBatch(['Hello', 'Goodbye'], ['es', 'es']);
+      const results = await translationService.translateBatch(['Hello', 'Goodbye'], ['hi', 'hi']);
 
-      expect(results).toEqual(['Hola', 'Adiós']);
+      expect(results).toEqual(['नमस्ते', 'अलविदा']);
       expect(axios.post).toHaveBeenCalledTimes(1); // Only for uncached
     });
   });
@@ -228,19 +228,19 @@ describe('Translation Service', () => {
       expect(result).toBe('en');
     });
 
-    it('should detect Spanish text', async () => {
+    it('should detect Hindi text', async () => {
       const mockResponse = {
         data: {
           data: {
-            detections: [[{ language: 'es', confidence: 0.95 }]]
+            detections: [[{ language: 'hi', confidence: 0.95 }]]
           }
         }
       };
       axios.post.mockResolvedValue(mockResponse);
 
-      const result = await translationService.detectLanguage('Este es texto en español');
+      const result = await translationService.detectLanguage('यह हिंदी में लिखा गया पाठ है');
 
-      expect(result).toBe('es');
+      expect(result).toBe('hi');
     });
   });
 
@@ -249,7 +249,7 @@ describe('Translation Service', () => {
       const mockResponse = {
         data: {
           data: {
-            translations: [{ translatedText: 'Hola' }]
+            translations: [{ translatedText: 'नमस्ते' }]
           }
         }
       };
@@ -257,12 +257,12 @@ describe('Translation Service', () => {
 
       // First call - should take longer
       const start1 = Date.now();
-      await translationService.translateText('Hello', 'es');
+      await translationService.translateText('Hello', 'hi');
       const duration1 = Date.now() - start1;
 
       // Second call - should be instant from cache
       const start2 = Date.now();
-      await translationService.translateText('Hello', 'es');
+      await translationService.translateText('Hello', 'hi');
       const duration2 = Date.now() - start2;
 
       expect(duration2).toBeLessThan(duration1);
@@ -282,19 +282,19 @@ describe('Translation Service', () => {
       const mockResponse = {
         data: {
           data: {
-            translations: [{ translatedText: 'Hola' }]
+            translations: [{ translatedText: 'नमस्ते' }]
           }
         }
       };
       axios.post.mockResolvedValue(mockResponse);
 
-      await testService.translateText('Hello', 'es');
+      await testService.translateText('Hello', 'hi');
       expect(axios.post).toHaveBeenCalledTimes(1);
 
       // Wait for cache to expire
       await new Promise(resolve => setTimeout(resolve, 1100));
 
-      await testService.translateText('Hello', 'es');
+      await testService.translateText('Hello', 'hi');
       expect(axios.post).toHaveBeenCalledTimes(2); // Called again after expiration
     });
   });
@@ -303,13 +303,13 @@ describe('Translation Service', () => {
     it('should handle rate limit errors', async () => {
       axios.post.mockRejectedValue({ response: { status: 429, data: { error: 'Rate limit exceeded' } } });
 
-      await expect(translationService.translateText('Hello', 'es')).rejects.toThrow();
+      await expect(translationService.translateText('Hello', 'hi')).rejects.toThrow();
     });
 
     it('should handle invalid API key', async () => {
       axios.post.mockRejectedValue({ response: { status: 403, data: { error: 'Invalid API key' } } });
 
-      await expect(translationService.translateText('Hello', 'es')).rejects.toThrow();
+      await expect(translationService.translateText('Hello', 'hi')).rejects.toThrow();
     });
 
     it('should handle unsupported language', async () => {

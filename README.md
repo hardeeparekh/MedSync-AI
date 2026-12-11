@@ -23,7 +23,7 @@ Medication non-adherence and misunderstood health information are major barriers
 - It centralizes daily medication schedules, streaks, and real-time reminders (including Google Calendar sync) so patients stay consistent.
 - It automatically screens medications for potential drug interactions and provides AI health agents for guided Q&A.
 - It parses uploaded medical reports into clear insights, scores their readability, and lets users chat directly with their report data.
-- It translates medication instructions and report analyses into **English**, **Spanish**, and **Hindi** while preserving clinical terminology, and continues queuing actions offline until the connection returns.
+- It translates medication instructions and report analyses between **English** and **Hindi** while preserving clinical terminology, and continues queuing actions offline until the connection returns.
 
 ---
 
@@ -42,10 +42,16 @@ Medication non-adherence and misunderstood health information are major barriers
 - **Interactive Report Chat:** Ask follow-up questions grounded in your analyzed medical reports.
 
 ### Multilingual & Accessibility
-- **Multilingual Support (`en`, `es`, `hi`):** Switch UI language and auto-translate medication instructions, report analyses, and AI chats across English, Spanish, and Hindi with medical terminology preservation.
+- **Multilingual Support (`en`, `hi`):** Switch UI language and auto-translate medication instructions, report analyses, and AI chats between English and Hindi with medical terminology preservation.
 - **Readability Checker:** Evaluates medical text using Flesch-Kincaid / Flesch Reading Ease scores, displays color-coded difficulty indicators, and suggests simplifications.
 - **Customizable Preferences:** Configure preferred language, auto-translation, readability badge visibility, and target reading level.
 
+### History & Reminders
+- **Dose History Calendar:** A month view of what was taken, skipped and missed on each day, for all medicines or one.
+- **Edit, Delete & Snooze:** Change a medicine's schedule, delete it, or snooze a reminder for 5 to 60 minutes.
+- **Reminders Survive a Restart:** Today's reminders are rebuilt from the database when the server starts.
+
 ### Reliability & Security
+- **Deployment:** Settings are read from the environment. See [DEPLOY.md](DEPLOY.md) for hosting on free services.
 - **Offline Support & Sync:** Local offline database and action queue that automatically sync changes once back online.
 - **Authentication & Health Profile:** JWT authentication, Google OAuth login, OTP verification, and dedicated user health profiles.

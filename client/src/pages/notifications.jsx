@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNotification } from '../context/notificationContext';
 import { useMedicine } from '../context/medicationContext';
+import { markNotificationsSeen } from '../services/session.js';
 import { 
   Bell, Clock, CheckCircle, AlertCircle, Sparkles, Pill, 
   Calendar, ArrowLeft, Filter, Trash2, RefreshCw, Menu
@@ -17,6 +18,8 @@ export default function NotificationsPage() {
 
   
   useEffect(() => {
+    // The user is looking at the list: the dot on the dashboard bell goes off.
+    markNotificationsSeen();
     loadNotifications();
     console.log("notification message",notifications)
   }, []);
@@ -59,6 +62,10 @@ export default function NotificationsPage() {
         return <AlertCircle className="w-5 h-5 text-rose-400" />;
       case 'test':
         return <Sparkles className="w-5 h-5 text-purple-400" />;
+      case 'refill':
+        return <Pill className="w-5 h-5 text-amber-400" />;
+      case 'snooze':
+        return <Clock className="w-5 h-5 text-violet-400" />;
       default:
         return <Bell className="w-5 h-5 text-slate-400" />;
     }
@@ -73,6 +80,10 @@ export default function NotificationsPage() {
       case 'after':
         return 'from-red-500 to-rose-500';
       case 'test':
+        return 'from-purple-500 to-violet-500';
+      case 'refill':
+        return 'from-amber-500 to-orange-500';
+      case 'snooze':
         return 'from-purple-500 to-violet-500';
       default:
         return 'from-slate-600 to-slate-700';
@@ -89,6 +100,10 @@ export default function NotificationsPage() {
         return { text: 'Missed', color: 'bg-red-500/20 text-red-400 border-red-500/30' };
       case 'test':
         return { text: 'Test', color: 'bg-purple-500/20 text-purple-400 border-purple-500/30' };
+      case 'refill':
+        return { text: 'Refill', color: 'bg-amber-500/20 text-amber-400 border-amber-500/30' };
+      case 'snooze':
+        return { text: 'Snoozed', color: 'bg-violet-500/20 text-violet-300 border-violet-500/30' };
       default:
         return { text: 'Info', color: 'bg-slate-500/20 text-slate-400 border-slate-500/30' };
     }
@@ -124,7 +139,7 @@ export default function NotificationsPage() {
       before: notifications.filter(n => n.type === 'before').length,
       onTime: notifications.filter(n => n.type === 'onTime').length,
       after: notifications.filter(n => n.type === 'after').length,
-      test: notifications.filter(n => n.type === 'test').length
+      snooze: notifications.filter(n => n.type === 'snooze').length
     };
   };
 
@@ -154,7 +169,7 @@ export default function NotificationsPage() {
               <Calendar className="w-5 h-5" />
               <span>Dashboard</span>
             </button>
-            <button onClick={() => window.location.href = '/addmedication'} className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all">
+            <button onClick={() => window.location.href = '/medications'} className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all">
               <Pill className="w-5 h-5" />
               <span>Medications</span>
             </button>
@@ -220,8 +235,8 @@ export default function NotificationsPage() {
             <div className="text-sm text-slate-400">Missed</div>
           </div>
           <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-4 border border-slate-800 hover:border-purple-500/50 transition-all">
-            <div className="text-2xl font-bold text-purple-400 mb-1">{stats.test}</div>
-            <div className="text-sm text-slate-400">Test</div>
+            <div className="text-2xl font-bold text-purple-400 mb-1">{stats.snooze}</div>
+            <div className="text-sm text-slate-400">Snoozed</div>
           </div>
         </div>
 
@@ -256,11 +271,11 @@ export default function NotificationsPage() {
             <span>Missed ({stats.after})</span>
           </button>
           <button 
-            onClick={() => setActiveFilter('test')}
-            className={`px-6 py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap flex items-center space-x-2 ${activeFilter === 'test' ? 'bg-gradient-to-r from-purple-500 to-violet-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}
+            onClick={() => setActiveFilter('snooze')}
+            className={`px-6 py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap flex items-center space-x-2 ${activeFilter === 'snooze' ? 'bg-gradient-to-r from-purple-500 to-violet-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}
           >
             <Sparkles className="w-4 h-4" />
-            <span>Test ({stats.test})</span>
+            <span>Snoozed ({stats.snooze})</span>
           </button>
         </div>
 

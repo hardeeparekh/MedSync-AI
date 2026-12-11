@@ -60,19 +60,19 @@ describe('Readability Checker', () => {
     });
   });
 
-  describe('analyzeReadability - Spanish', () => {
-    it('should calculate readability for Spanish text', () => {
-      const text = 'El gato está en la casa. Hace buen tiempo.';
-      const result = analyzeReadability(text, 'es');
+  describe('analyzeReadability - Hindi sentences', () => {
+    it('should calculate readability for Hindi text', () => {
+      const text = 'बिल्ली घर के अंदर आराम से बैठी है। आज बाहर का मौसम बहुत अच्छा है।';
+      const result = analyzeReadability(text, 'hi');
 
       expect(result).toHaveProperty('fleschKincaid');
       expect(result).toHaveProperty('fleschReadingEase');
       expect(result.fleschKincaid).toBeGreaterThan(0);
     });
 
-    it('should handle Spanish medical text', () => {
-      const text = 'Tome aspirina 500mg dos veces al día después de las comidas.';
-      const result = analyzeReadability(text, 'es');
+    it('should handle Hindi medical text', () => {
+      const text = 'एस्पिरिन 500mg की एक गोली दिन में दो बार भोजन के बाद लें।';
+      const result = analyzeReadability(text, 'hi');
 
       expect(result.readingLevel).toBeDefined();
       expect(result.grade).toBeGreaterThan(0);
@@ -201,14 +201,14 @@ describe('Readability Checker', () => {
   describe('cross-language consistency', () => {
     it('should produce similar scores for equivalent complexity', () => {
       const englishSimple = 'The cat sat on the mat.';
-      const spanishSimple = 'El gato está en la casa.';
+      const hindiSimple = 'बिल्ली घर में है।';
 
       const resultEn = analyzeReadability(englishSimple, 'en');
-      const resultEs = analyzeReadability(spanishSimple, 'es');
+      const resultHi = analyzeReadability(hindiSimple, 'hi');
 
       // Both should be elementary level
       expect(resultEn.readingLevel).toBe('Elementary School');
-      expect(resultEs.grade).toBeLessThan(8);
+      expect(resultHi.grade).toBeLessThan(8);
     });
   });
 

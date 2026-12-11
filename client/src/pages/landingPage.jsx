@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config.js";
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
@@ -6,7 +7,11 @@ import { Pill, Heart, Clock, TrendingUp, Sparkles, ArrowRight, Shield, Zap } fro
 export default function LandingPage() {
   const [isLogin, setIsLogin] = useState(true);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [form, setForm] = useState({
+    name: "", email: "", password: "",
+    // Optional: the person who gets the medication summary emails
+    caregiverName: "", caregiverEmail: "", caregiverConsent: false,
+  });
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -18,7 +23,8 @@ export default function LandingPage() {
   }, []);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, type, checked, value } = e.target;
+    setForm({ ...form, [name]: type === "checkbox" ? checked : value });
   };
 
   // Helper: extracts token from various possible response shapes
@@ -29,7 +35,7 @@ export default function LandingPage() {
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch("http://localhost:8080/api/auth/login", {
+      const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: form.email, password: form.password })
@@ -64,7 +70,7 @@ export default function LandingPage() {
 
   const handleGoogleSuccess = async (credentialResponse) => {
     try {
-      const res = await fetch("http://localhost:8080/api/auth/google", {
+      const res = await fetch(`${API_BASE_URL}/api/auth/google`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ credential: credentialResponse.credential })
@@ -84,8 +90,13 @@ export default function LandingPage() {
 
     const handleSignupSubmit = async (e) => {
     e.preventDefault();
+    // A caregiver email is only stored together with consent to share.
+    if (form.caregiverEmail.trim() && !form.caregiverConsent) {
+      alert("Please tick the box to agree to share your medication summary with your caregiver, or clear the caregiver email.");
+      return;
+    }
     try {
-      const res = await fetch("http://localhost:8080/api/auth/signup", {
+      const res = await fetch(`${API_BASE_URL}/api/auth/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
@@ -100,7 +111,7 @@ export default function LandingPage() {
 
       // Backend sends OTP first — hand off to /signup where OTP UI lives
       if (data.requiresVerification) {
-        alert("We've sent a 6-digit OTP to " + data.email + ".\n\nCheck the Ethereal preview URL in your server terminal, then enter the code on the next page.");
+        alert("We've sent a 6-digit code to " + data.email + ". Enter it on the next page.");
         navigate("/signup?email=" + encodeURIComponent(data.email));
         return;
       }
@@ -187,22 +198,6 @@ export default function LandingPage() {
           <p className="text-xl text-slate-400 leading-relaxed">
             Never miss a dose again. MedRemind combines intelligent medication tracking with AI-powered health assistance to keep you on track.
           </p>
-
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-6 pt-4">
-            <div className="space-y-1">
-              <div className="text-3xl font-bold text-orange-400">50%</div>
-              <div className="text-sm text-slate-400">Adherence Rate</div>
-            </div>
-            <div className="space-y-1">
-              <div className="text-3xl font-bold text-rose-400">125K</div>
-              <div className="text-sm text-slate-400">Deaths/Year</div>
-            </div>
-            <div className="space-y-1">
-              <div className="text-3xl font-bold text-cyan-400">24/7</div>
-              <div className="text-sm text-slate-400">AI Support</div>
-            </div>
-          </div>
 
           {/* Feature Pills */}
           <div className="flex flex-wrap gap-3">
@@ -296,6 +291,51 @@ export default function LandingPage() {
                   className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-all text-white"
                 />
               </div>
+
+              {/* Caregiver (optional), the same fields as on the Sign Up page */}
+              {!isLogin && (
+                <fieldset className="space-y-4 p-4 bg-slate-800/30 border border-slate-700 rounded-xl">
+                  <legend className="px-2 text-sm font-medium text-slate-300">Caregiver (optional)</legend>
+                  <p className="text-xs text-slate-400">
+                    A family member or friend who gets an email summary of the doses you took, skipped and missed.
+                    They first get one email asking them to confirm their address.
+                  </p>
+                  <div>
+                    <label htmlFor="landingCaregiverName" className="block text-sm font-medium text-slate-300 mb-2">Caregiver Name</label>
+                    <input
+                      id="landingCaregiverName"
+                      type="text"
+                      name="caregiverName"
+                      value={form.caregiverName}
+                      onChange={handleChange}
+                      maxLength={100}
+                      className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-all text-white"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="landingCaregiverEmail" className="block text-sm font-medium text-slate-300 mb-2">Caregiver Email</label>
+                    <input
+                      id="landingCaregiverEmail"
+                      type="email"
+                      name="caregiverEmail"
+                      value={form.caregiverEmail}
+                      onChange={handleChange}
+                      placeholder="caregiver@example.com"
+                      className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-all text-white"
+                    />
+                  </div>
+                  <label className="flex items-start space-x-3 text-sm text-slate-300">
+                    <input
+                      type="checkbox"
+                      name="caregiverConsent"
+                      checked={form.caregiverConsent}
+                      onChange={handleChange}
+                      className="mt-1 w-4 h-4 rounded border-slate-700 text-orange-500 focus:ring-orange-500/50"
+                    />
+                    <span>I agree to share my medication summary with this caregiver. I can stop it any time under Settings.</span>
+                  </label>
+                </fieldset>
+              )}
 
               {isLogin && (
                 <div className="flex items-center justify-between text-sm">
@@ -427,19 +467,9 @@ export default function LandingPage() {
           </div>
           <div className="bg-gradient-to-br from-slate-900 to-slate-800/80 border border-slate-800 rounded-3xl p-8 shadow-xl">
             <h3 className="text-2xl font-bold mb-4 text-orange-400">Our Mission</h3>
-            <p className="text-slate-300 leading-relaxed mb-6">
+            <p className="text-slate-300 leading-relaxed">
               To make medication adherence effortless, informed, and accessible to everyone regardless of language barriers or medical complexity.
             </p>
-            <div className="border-t border-slate-700/60 pt-6 grid grid-cols-2 gap-4 text-center">
-              <div>
-                <div className="text-3xl font-bold text-white">99.8%</div>
-                <div className="text-xs text-slate-400 mt-1">Notification Delivery</div>
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-white">&lt; 1s</div>
-                <div className="text-xs text-slate-400 mt-1">Real-time WebSocket Sync</div>
-              </div>
-            </div>
           </div>
         </div>
       </section>

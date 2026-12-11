@@ -12,7 +12,6 @@ export const TranslationBadge = ({
   const getLanguageLabel = (code) => {
     const labels = {
       en: 'English',
-      es: 'Español',
       hi: 'हिन्दी',
     };
     return labels[code] || code.toUpperCase();

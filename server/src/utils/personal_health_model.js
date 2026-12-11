@@ -1,5 +1,4 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
-import { ChatGroq } from "@langchain/groq";
+import { createChatModel, getAiKeyName, isAiConfigured } from "./aiModel.js";
 import { ChatMessageHistory } from "@langchain/community/stores/message/in_memory";
 import { ConversationSummaryMemory } from "langchain/memory";
 import { LLMChain } from "langchain/chains";
@@ -10,28 +9,15 @@ import dotenv from "dotenv";
 
 
 dotenv.config();
-// Ensure the GROQ API key is available
-const GROQ_API_KEY = process.env.GROQ_API_KEY;
-if (!GROQ_API_KEY) {
-  console.warn('GROQ_API_KEY is not set in environment. ChatGroq may fail to initialize.');
+// The AI service (Gemini or Groq) and its models are chosen in aiModel.js. Its key must be set.
+if (!isAiConfigured()) {
+  console.warn(`${getAiKeyName()} is not set in environment. The AI model may fail to initialize.`);
 }
 
 // define the model
-const chatModel = new ChatGroq({
-  model: "openai/gpt-oss-120b",
-  temperature: 0,
-  maxTokens: undefined,
-  maxRetries: 2,
-  apiKey: GROQ_API_KEY,
-});
+const chatModel = createChatModel("main");
 
-const summaryModel = new ChatGroq({
-  model: "openai/gpt-oss-20b",
-  temperature: 0,
-  maxTokens: undefined,
-  maxRetries: 2,
-  apiKey: GROQ_API_KEY,
-});
+const summaryModel = createChatModel("fast");
 
 const summaryPrompt = PromptTemplate.fromTemplate(`
 Progressively summarize the conversation. Keep the summary under 50 words and return only the summary.

@@ -4,23 +4,27 @@ const DosageTimeSchema = new mongoose.Schema({
   time: { type: String, required: true },         
   remindBefore: { type: String, default: "15m" }, 
   remindAfter: { type: String, default: "30m" },
-  status: { type: String, enum: ["pending", "taken", "missed", "delayed"], default: "pending" },
+  status: { type: String, enum: ["pending", "taken", "missed", "delayed", "skipped"], default: "pending" },
   takenAt: { type: Date, default: null },
-  lastReminderSentAt: { type: Date, default: null }
+  lastReminderSentAt: { type: Date, default: null },
+  // Set when the user snoozes this dose: the reminder comes again at this time.
+  snoozedUntil: { type: Date, default: null }
 });
 
 
 
-// Schema to track adherence history for each dose the status is stored here....
+// The dose log: one entry per scheduled dose per day.
+// `date` is when the dose was logged (or when it was due, for a missed dose)
+// and `time` is the scheduled time ("HH:mm") the entry belongs to.
 const AdherenceSchema = new mongoose.Schema({
   date: { type: Date, required: true },
   time: { type: String, required: true },
-  status: { type: String, enum: ["taken", "missed", "delayed"], required: true },
+  status: { type: String, enum: ["taken", "missed", "delayed", "skipped"], required: true },
 
- 
-  //if explicilty marked as taken set it to taken
-  //if the time has passed and not marked as taken set it to missed
-  
+  // taken / delayed: the user marked the dose as taken
+  // skipped: the user chose not to take it
+  // missed: the day ended and nobody logged the dose
+
   takenAt: { type: Date, default: null }
 });
 
@@ -39,11 +43,27 @@ const MedicationSchema = new mongoose.Schema({
 
   originalInstructions: { type: String },
   translatedInstructions: {
-    es: { type: String },
     hi: { type: String }
   },
 
   adherenceHistory: [AdherenceSchema],
+
+  // When the days or times were last edited. Doses of the new schedule are
+  // expected only from this moment on, so an edit never adds "missed" doses
+  // to days that are already over.
+  scheduleChangedAt: { type: Date, default: null },
+
+  // Days between summary emails to the caregiver for this medicine.
+  caregiverReportDays: { type: Number, default: 7, min: 1, max: 90 },
+  // Start of the day the last summary was sent. Null until the first one.
+  lastCaregiverReportAt: { type: Date, default: null },
+
+  // Doses the user has left. Each dose marked taken uses one.
+  // Null means stock is not tracked for this medicine.
+  stockCount: { type: Number, default: null, min: 0 },
+  // True once the "runs out within 5 days" reminder went out for the current
+  // shortage. Cleared when the stock is no longer low.
+  refillReminderSent: { type: Boolean, default: false },
 
 }, { timestamps: true });
 

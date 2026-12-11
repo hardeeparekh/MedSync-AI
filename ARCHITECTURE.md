@@ -179,14 +179,15 @@ User → Connect Calendar Page → OAuth2 Flow
 
 ### AI/LLM Providers
 
-1. **Groq API** (`@langchain/groq`)
-   - Primary LLM provider
-   - Used by all AI agents
-   - Model: `llama-3.3-70b-versatile`
+The AI service is chosen in one place, `server/src/utils/aiModel.js`. The AI agents, report analysis and translation all use it.
 
-2. **Google Gemini** (`@langchain/google-genai`)
-   - Secondary LLM provider
-   - Fallback or alternative responses
+1. **Google Gemini** (`@langchain/google-genai`)
+   - Used when `GEMINI_API_KEY` is set
+   - Default model: `gemini-3.5-flash-lite`
+
+2. **Groq API** (`@langchain/groq`)
+   - Used when `GEMINI_API_KEY` is not set, or when `AI_PROVIDER=groq`
+   - Default models: `openai/gpt-oss-120b` (chat), `openai/gpt-oss-20b` (summaries, translation)
 
 3. **Hugging Face** (`@huggingface/inference`)
    - Optional for specialized models

@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config.js";
 import React, { useState, useRef, useEffect } from 'react';
 import { 
   Brain, Heart, Pill, Activity, Send, Sparkles, 
@@ -23,7 +24,7 @@ export default function MultiAgentChat() {
     {
       id: 0,
       name: 'Medical Knowledge',
-      endpoint: 'http://localhost:8080/api/agents/medical',
+      endpoint: `${API_BASE_URL}/api/agents/medical`,
       icon: Brain,
       gradient: 'from-purple-600 via-violet-600 to-indigo-600',
       bgGradient: 'from-purple-950 via-violet-950 to-indigo-950',
@@ -36,7 +37,7 @@ export default function MultiAgentChat() {
     {
       id: 1,
       name: 'Personal Health',
-      endpoint: 'http://localhost:8080/api/agents/personal-health',
+      endpoint: `${API_BASE_URL}/api/agents/personal-health`,
       icon: Heart,
       gradient: 'from-rose-600 via-pink-600 to-fuchsia-600',
       bgGradient: 'from-rose-950 via-pink-950 to-fuchsia-950',
@@ -49,7 +50,7 @@ export default function MultiAgentChat() {
     {
       id: 2,
       name: 'Medication Specialist',
-      endpoint: 'http://localhost:8080/api/agents/medicine',
+      endpoint: `${API_BASE_URL}/api/agents/medicine`,
       icon: Pill,
       gradient: 'from-cyan-600 via-blue-600 to-indigo-600',
       bgGradient: 'from-cyan-950 via-blue-950 to-indigo-950',
@@ -62,7 +63,7 @@ export default function MultiAgentChat() {
     {
       id: 3,
       name: 'Emergency Triage',
-      endpoint: 'http://localhost:8080/api/agents/emergency',
+      endpoint: `${API_BASE_URL}/api/agents/emergency`,
       icon: Activity,
       gradient: 'from-orange-600 via-red-600 to-rose-600',
       bgGradient: 'from-orange-950 via-red-950 to-rose-950',
@@ -112,10 +113,12 @@ export default function MultiAgentChat() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          // The server identifies the user from the login token
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
         },
         body: JSON.stringify({ 
           input: userMessage.content,
-          user: user // Include user data in the request body
+          user: user // Display details only; the id comes from the token
         })
       });
 

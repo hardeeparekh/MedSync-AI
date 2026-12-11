@@ -1,5 +1,85 @@
 import { google } from "googleapis";
 import User from "../models/User.js";
+import { getAppTimeZone } from "./timeZone.js";
+
+// The private event property that holds the medicine's id.
+// The manual sync (api/calendarSyncController.js) writes the same property.
+export const MEDICINE_ID_PROPERTY = 'medremind-medication-id';
+
+/** The Google Calendar client of a user, or null when no calendar is linked. */
+async function calendarForUser(userId) {
+  if (!userId) return null;
+  const user = await User.findById(userId);
+  if (!user?.googleTokens) return null;
+
+  const oauth2Client = new google.auth.OAuth2(
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
+    process.env.GOOGLE_REDIRECT_URI
+  );
+  oauth2Client.setCredentials(user.googleTokens);
+  return google.calendar({ version: "v3", auth: oauth2Client });
+}
+
+/**
+ * Deletes the calendar events of one medicine (the ones this app created and
+ * marked with the medicine's id). Does nothing when no calendar is linked.
+ *
+ * @returns {Promise<{connected: boolean, removed: number}>}
+ */
+export const removeMedicineFromGoogleCalendar = async (userId, medicineId) => {
+  const calendar = await calendarForUser(userId);
+  if (!calendar || !medicineId) return { connected: Boolean(calendar), removed: 0 };
+
+  // Find them all first, then delete: a recurring event is listed once and
+  // deleting it removes the whole series.
+  const eventIds = [];
+  let pageToken;
+  for (let page = 0; page < 20; page++) {
+    const response = await calendar.events.list({
+      calendarId: "primary",
+      privateExtendedProperty: `${MEDICINE_ID_PROPERTY}=${String(medicineId)}`,
+      showDeleted: false,
+      singleEvents: false,
+      maxResults: 250,
+      pageToken,
+    });
+    for (const event of response.data.items || []) {
+      if (event.id) eventIds.push(event.id);
+    }
+    pageToken = response.data.nextPageToken;
+    if (!pageToken) break;
+  }
+
+  let removed = 0;
+  for (const eventId of eventIds) {
+    try {
+      await calendar.events.delete({ calendarId: "primary", eventId });
+      removed += 1;
+    } catch (error) {
+      // 404 and 410: the event is already gone
+      const status = error?.code || error?.response?.status;
+      if (status !== 404 && status !== 410) {
+        console.error("[Google Calendar] Could not delete an event:", error.message);
+      }
+    }
+  }
+  return { connected: true, removed };
+};
+
+/**
+ * After a medicine was edited: replaces its calendar events with events for
+ * the new schedule. Does nothing when no calendar is linked.
+ *
+ * @returns {Promise<{connected: boolean, removed: number, eventsCreated: number}>}
+ */
+export const updateMedicineInGoogleCalendar = async (userId, medicine) => {
+  const { connected, removed } = await removeMedicineFromGoogleCalendar(userId, medicine?._id);
+  if (!connected) return { connected: false, removed: 0, eventsCreated: 0 };
+
+  const added = await addMedicineToGoogleCalendar(userId, medicine);
+  return { connected: true, removed, eventsCreated: added.eventsCreated };
+};
 
 export const addMedicineToGoogleCalendar = async (userId, medicine) => {
   try {
@@ -99,8 +179,12 @@ export const addMedicineToGoogleCalendar = async (userId, medicine) => {
         }
       }
       
-      // Add end date if it exists and is not empty
-      if (medicine.endDate && medicine.endDate.trim() !== '') {
+      // Add end date if it exists and is not empty.
+      // The end date is a Date on a saved medicine and can be text from a form.
+      const hasEndDate = medicine.endDate instanceof Date
+        ? !Number.isNaN(medicine.endDate.getTime())
+        : typeof medicine.endDate === 'string' && medicine.endDate.trim() !== '';
+      if (hasEndDate) {
         try {
           const endDate = new Date(medicine.endDate);
           // Set to end of day in UTC and format as RFC 5545 datetime (YYYYMMDDTHHMMSSZ)
@@ -123,8 +207,10 @@ export const addMedicineToGoogleCalendar = async (userId, medicine) => {
       }
 
       try {
-        // Get user's timezone from profile or fall back to UTC
-        const userTimeZone = user.timeZone || "UTC";
+        // The event repeats in the app's time zone, the same zone the dose
+        // times and reminders use. With another zone here, a weekly dose
+        // early in the morning could land on the wrong weekday.
+        const userTimeZone = getAppTimeZone();
         
         await calendar.events.insert({
           calendarId: "primary",
@@ -143,6 +229,14 @@ export const addMedicineToGoogleCalendar = async (userId, medicine) => {
             reminders: {
               useDefault: false,
               overrides: [{ method: "popup", minutes: 5 }], // reminder 5 min before
+            },
+            // Marks the event as belonging to this medicine, so it can be
+            // found again when the medicine is edited or deleted.
+            extendedProperties: {
+              private: {
+                [MEDICINE_ID_PROPERTY]: String(medicine._id),
+                'medremind-sync': 'true',
+              },
             },
           },
         });

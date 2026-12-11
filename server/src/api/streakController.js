@@ -4,20 +4,13 @@ import Medication from "../models/medicineModel.js";
  * Calculates streak days based on medication adherence.
  * Fetches all medications for a user and determines the current streak 
  * of consecutive days where adherence met the required threshold.
- * * @param {Object} req - The Express request object containing `localuser` in body.
+ * * @param {Object} req - The Express request object. The user comes from the login token (authMiddleware).
  * @param {Object} res - The Express response object used to send back the streak data.
  * @returns {Promise<Object>} JSON response with success status, streak count, and message.
  */
 export const calculateStreakDays = async (req, res) => {
   try {
-    const { localuser } = req.body;
-    
-    if (!localuser?.id) {
-      return res.status(400).json({ success: false, message: "User ID is required" });
-    }
-
-    const userId = localuser.id;
-    console.log("Calculating streak for user:", userId);
+    const userId = String(req.user.id);
 
     // Get all medications for the user
     const medications = await Medication.find({ userId });
@@ -151,19 +144,16 @@ function calculateConsecutiveAdherenceDays(medications) {
  * Gets detailed adherence statistics for analytics.
  * Calculates total days, perfect days, and average adherence percentage 
  * over a specified period (default 30 days).
- * * @param {Object} req - The Express request object. `req.body` should contain `localuser` and optionally `days`.
+ * * @param {Object} req - The Express request object. The user comes from the login token; `req.body` may contain `days` (1 to 365).
  * @param {Object} res - The Express response object used to return the stats.
  * @returns {Promise<Object>} JSON response containing the calculated statistics.
  */
 export const getAdherenceStats = async (req, res) => {
   try {
-    const { localuser, days = 30 } = req.body;
-    
-    if (!localuser?.id) {
-      return res.status(400).json({ success: false, message: "User ID is required" });
-    }
+    const userId = String(req.user.id);
+    const requestedDays = Number.parseInt(req.body?.days, 10);
+    const days = Number.isFinite(requestedDays) ? Math.min(365, Math.max(1, requestedDays)) : 30;
 
-    const userId = localuser.id;
     const medications = await Medication.find({ userId });
     
     if (medications.length === 0) {

@@ -5,9 +5,13 @@ import mongoose from "mongoose";
 const NotificationMessageSchema = new mongoose.Schema({
   title: { type: String, required: true },      
   message: { type: String, required: true },   
-  type: { type: String, enum: ["before", "onTime", "after", "test"], default: "onTime" },
+  // "refill": the medicine is running low or has run out
+  // "snooze": a reminder the user asked to get again later
+  type: { type: String, enum: ["before", "onTime", "after", "test", "refill", "snooze"], default: "onTime" },
   medicineId: { type: mongoose.Schema.Types.ObjectId, ref: "Medication" }, 
   medicineName: { type: String },
+  // The dose the reminder is about ("HH:mm")
+  doseTime: { type: String },
   time: { type: Date, required: true },          
 });
 

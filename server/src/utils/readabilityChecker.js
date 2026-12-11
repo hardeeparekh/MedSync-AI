@@ -1,6 +1,6 @@
 /**
  * Readability Checker - Implements Flesch-Kincaid Grade Level and Flesch Reading Ease
- * Supports English, Spanish, and Hindi with language-specific adaptations
+ * Supports English and Hindi with language-specific adaptations
  */
 
 import { getReadingLevelKey, getReadingLevelLabel } from './languageConfig.js';
@@ -14,7 +14,7 @@ class ReadabilityChecker {
   /**
    * Analyze text readability and return comprehensive score
    * @param {string} text - Text to analyze
-   * @param {string} language - Language code (en, es, hi)
+   * @param {string} language - Language code (en, hi)
    * @returns {Object} - Readability scores and recommendations
    */
   analyzeReadability(text, language = 'en') {
@@ -31,9 +31,6 @@ class ReadabilityChecker {
 
     let scores;
     switch (language) {
-      case 'es':
-        scores = this.calculateSpanishReadability(stats);
-        break;
       case 'hi':
         scores = this.calculateHindiReadability(stats);
         break;
@@ -87,36 +84,6 @@ class ReadabilityChecker {
       206.835 -
       1.015 * (wordCount / sentenceCount) -
       84.6 * (syllableCount / wordCount);
-
-    return {
-      fleschKincaid: Math.max(0, fleschKincaid),
-      fleschReadingEase: Math.min(100, Math.max(0, fleschReadingEase)),
-    };
-  }
-
-  /**
-   * Calculate readability for Spanish text
-   * Adapted algorithm for Spanish language characteristics
-   * @private
-   */
-  calculateSpanishReadability(stats) {
-    const { wordCount, sentenceCount, syllableCount } = stats;
-
-    if (sentenceCount === 0 || wordCount === 0) {
-      return { fleschKincaid: 0, fleschReadingEase: 100 };
-    }
-
-    // Spanish adaptation: Spanish words tend to be longer with more syllables
-    // Adjusted coefficients for Spanish language
-    const fleschKincaid =
-      0.6 * (wordCount / sentenceCount) +
-      9.0 * (syllableCount / wordCount) -
-      14.0;
-
-    const fleschReadingEase =
-      206.835 -
-      0.9 * (wordCount / sentenceCount) -
-      60.0 * (syllableCount / wordCount);
 
     return {
       fleschKincaid: Math.max(0, fleschKincaid),
@@ -215,8 +182,11 @@ class ReadabilityChecker {
    * @private
    */
   extractWords(text) {
-    // Match word characters, including Unicode for non-Latin scripts
-    return text.match(/\b[\p{L}\p{N}]+\b/gu) || [];
+    // A word is a run of letters, digits and combining marks.
+    // Hindi vowel signs (matras) are combining marks, so they must be part of
+    // the word. No \b here: in JavaScript it only knows ASCII letters, so it
+    // never matches around Devanagari and every Hindi text had 0 words.
+    return text.match(/[\p{L}\p{M}\p{N}]+/gu) || [];
   }
 
   /**
@@ -224,15 +194,15 @@ class ReadabilityChecker {
    * @private
    */
   extractSentences(text) {
-    // Split on sentence-ending punctuation
-    const sentenceRegex = /[.!?]+(?:\s+|$)/g;
+    // Split on sentence-ending punctuation, including the Hindi danda (। and ॥)
+    const sentenceRegex = /[.!?\u0964\u0965]+(?:\s+|$)/g;
     const sentences = text.split(sentenceRegex).filter(s => s.trim().length > 0);
     return sentences;
   }
 
   /**
    * Count total syllables in words
-   * Uses a simplified syllable counting algorithm for English, Spanish, and Hindi
+   * Uses a simplified syllable counting algorithm for English and Hindi
    * @private
    */
   countSyllables(words, language = 'en') {
@@ -252,8 +222,6 @@ class ReadabilityChecker {
    */
   countWordSyllables(word, language = 'en') {
     switch (language) {
-      case 'es':
-        return this.countSpanishSyllables(word);
       case 'hi':
         return this.countHindiSyllables(word);
       case 'en':
@@ -298,61 +266,62 @@ class ReadabilityChecker {
   }
 
   /**
-   * Count syllables in Spanish word
-   * Spanish syllable rules: primarily based on vowel groups
-   * @private
-   */
-  countSpanishSyllables(word) {
-    if (word.length <= 3) return 1;
-
-    let syllableCount = 0;
-    let previousWasVowel = false;
-
-    const vowels = 'aeiouáéíóú';
-
-    for (let i = 0; i < word.length; i++) {
-      const isVowel = vowels.includes(word[i]);
-
-      if (isVowel && !previousWasVowel) {
-        syllableCount++;
-      }
-      previousWasVowel = isVowel;
-    }
-
-    // Spanish exceptions
-    if (word.endsWith('ia') || word.endsWith('io') || word.endsWith('ía') || word.endsWith('ío')) {
-      // These typically count as 1 syllable or diphthongs
-      if (previousWasVowel) syllableCount--;
-    }
-
-    return Math.max(1, syllableCount);
-  }
-
-  /**
    * Count syllables in Hindi word
    * Hindi syllables based on matra (vowel markers) and consonant clusters
    * @private
    */
   countHindiSyllables(word) {
-    // Hindi syllable counting is complex; using a simplified approach
-    // Based on character count as rough approximation
-    if (word.length <= 2) return 1;
-
-    // Hindi Devanagari script consideration
-    const devanagariVowels = 'अआइईउऊऋएऐओऔ';
-
-    // Count vowel sounds (full vowels + vowel marks)
-    let syllableCount = 0;
-
-    for (let i = 0; i < word.length; i++) {
-      if (devanagariVowels.includes(word[i])) {
-        syllableCount++;
-      } // else if (devanagariVowelMarks.includes(word[i])) { /* intentionally ignored */ }
+    // A word with no Devanagari letter (a drug name such as "Metformin" inside
+    // Hindi text) is counted the English way.
+    if (!/[\u0900-\u097F]/.test(word)) {
+      return this.countEnglishSyllables(word);
     }
 
-    // Add syllable for word-initial consonant without explicit vowel mark
-    if (syllableCount === 0 && word.length > 0) {
-      syllableCount = Math.max(1, Math.ceil(word.length / 2));
+    // An approximation: one syllable for
+    //   - each independent vowel (अ आ इ ...)
+    //   - each consonant that carries a vowel, written (a matra) or inherent.
+    //     A consonant followed by a virama (्) has no vowel: it is part of a
+    //     conjunct such as the क in क्या.
+    // The inherent vowel of a word-final consonant is silent in Hindi
+    // (कमल is ka-mal), so it is not counted. It is kept when that consonant
+    // closes a conjunct (सत्य is sat-ya).
+    const isIndependentVowel = (ch) => (ch >= '\u0904' && ch <= '\u0914') || ch === '\u0960' || ch === '\u0961';
+    const isConsonant = (ch) => (ch >= '\u0915' && ch <= '\u0939') || (ch >= '\u0958' && ch <= '\u095F');
+    const isMatra = (ch) => (ch >= '\u093E' && ch <= '\u094C') || ch === '\u094E' || ch === '\u094F';
+    const VIRAMA = '\u094D';
+    const NUKTA = '\u093C';
+
+    const chars = Array.from(word);
+    let syllableCount = 0;
+    let lastWasBareConsonant = false;
+
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+
+      if (isIndependentVowel(ch)) {
+        syllableCount++;
+        lastWasBareConsonant = false;
+        continue;
+      }
+      if (!isConsonant(ch)) continue; // signs such as anusvara (ं) and visarga (ः)
+
+      // What follows the consonant, skipping a nukta (the dot in ज़)
+      let next = i + 1;
+      if (chars[next] === NUKTA) next++;
+      const following = chars[next];
+
+      if (following === VIRAMA) {
+        lastWasBareConsonant = false; // no vowel: part of a conjunct
+        continue;
+      }
+      syllableCount++;
+      const closesConjunct = chars[i - 1] === VIRAMA;
+      lastWasBareConsonant = !isMatra(following) && !closesConjunct;
+    }
+
+    // Silent final vowel, except in a one-syllable word
+    if (lastWasBareConsonant && syllableCount > 1) {
+      syllableCount--;
     }
 
     return Math.max(1, syllableCount);
@@ -365,7 +334,10 @@ class ReadabilityChecker {
   cleanText(text) {
     return text
       .replace(/\s+/g, ' ') // Normalize whitespace
-      .replace(/[^\p{L}\p{N}\s.!?]/gu, '') // Remove special characters except punctuation
+      // Remove special characters. Kept: letters, digits, combining marks (Hindi
+      // vowel signs are marks, and removing them broke every Hindi word) and
+      // the sentence ends . ! ? । ॥
+      .replace(/[^\p{L}\p{M}\p{N}\s.!?\u0964\u0965]/gu, '')
       .trim();
   }
 

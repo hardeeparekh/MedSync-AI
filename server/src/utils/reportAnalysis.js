@@ -1,7 +1,8 @@
 import express from "express";
+import mongoose from "mongoose";
 import pdfParse from "pdf-parse";
 import dotenv from "dotenv";
-import { ChatGroq } from "@langchain/groq";
+import { createChatModel, messageText } from "./aiModel.js";
 import Report from "./../models/ReportModel.js";
 import User from "./../models/User.js";
 import translationService from "../services/translationService.js";
@@ -14,36 +15,39 @@ dotenv.config();
 const app = express();
 app.use(express.json());
 
-// Initialize the Groq model
-const model = new ChatGroq({
-  model: "meta-llama/llama-4-scout-17b-16e-instruct",
-  temperature: 0,
-  maxTokens: undefined,
-  maxRetries: 2,
-  apiKey: process.env.GROQ_API_KEY,
-});
+// The AI service (Gemini or Groq) and its models are chosen in aiModel.js.
+// The Groq model this file used before was shut down by Groq on July 17, 2026.
+const model = createChatModel("main");
+
+// Deletes the temporary upload. Safe to call more than once.
+const removeUploadedFile = (file) => {
+  if (!file || !file.path) return;
+  try {
+    fs.unlinkSync(file.path);
+  } catch (err) {
+    if (err.code !== "ENOENT") console.warn("Could not delete uploaded file:", err.message);
+  }
+};
 
 // Route 1️⃣: Upload PDF and analyze it
+// Needs authMiddleware and the upload middleware in front of it.
 export const generateAnalysis = async (req, res) => {
   try {
-    const pdfBuffer = req.file ? req.file.buffer || null : null;
-
-    if (!req.body.user) {
-      return res.status(400).json({ error: "User data is missing from the request." });
-    }
-
-    const userInfo = JSON.parse(req.body.user);
-    const userId = userInfo.id;
-
-    console.log("File info:", req.file);
+    // The report belongs to the signed-in user (from the login token).
+    const userId = String(req.user.id);
 
     if (!req.file) {
       return res.status(400).json({ error: "No file uploaded" });
     }
 
+    const looksLikePdf =
+      req.file.mimetype === "application/pdf" || /\.pdf$/i.test(req.file.originalname || "");
+    if (!looksLikePdf) {
+      return res.status(400).json({ error: "Please upload a PDF file." });
+    }
+
     const dataBuffer = await pdfParse(fs.readFileSync(req.file.path));
     const extractedText = dataBuffer.text;
-    fs.unlinkSync(req.file.path); //stay eyes on this 
 
     const prompt = `
 Your are a health report analyser. User provide a health report to you and you need to analyse the report and generate the crisp analysis of the report that contain the import all the numeric values and also make sure if some values is less or higher than usual than tell him alert and suggest the solution to improve that condition.
@@ -58,11 +62,11 @@ ${extractedText}
 `;
 
     const response = await model.invoke(prompt);
-    const analysisText = response.content;
+    const analysisText = messageText(response);
 
     // Determine languages and translate if needed
     const originalLanguage = await translationService.detectLanguage(extractedText || analysisText);
-    const targetLanguage = await resolveTargetLanguage(userId, req.query.language || req.body.language);
+    const targetLanguage = await resolveTargetLanguage(userId, req.query.language || req.body?.language);
     let translatedAnalysis = null;
 
     if (targetLanguage && targetLanguage !== originalLanguage) {
@@ -93,27 +97,32 @@ ${extractedText}
       language: targetLanguage || originalLanguage || "en",
     });
   } catch (err) {
-    console.error(err);
+    console.error("Error analyzing report:", err.message);
     res.status(500).json({ error: "Error analyzing report" });
+  } finally {
+    // The upload is only needed to read its text.
+    removeUploadedFile(req.file);
   }
 };
 
 
-//fetch user id and store in report also 
-//update the pdfQ function as well
-
-
 // Route 2️⃣: Chat with the uploaded report
+// Needs authMiddleware in front of it. Only the owner's report is found.
 export const pdfQ = async (req, res) => {
   try {
-    const { question, reportId } = req.body;
-    
-    if (!question) {
-      console.log(req);
-      return res.status(400).json({ data: req });
+    const { question, reportId } = req.body || {};
+
+    if (typeof question !== "string" || !question.trim()) {
+      return res.status(400).json({ error: "A question is required." });
     }
-    
-    const report = await Report.findById(reportId);
+    if (!reportId || !mongoose.isValidObjectId(reportId)) {
+      return res.status(400).json({ error: "A valid report is required." });
+    }
+
+    const report = await Report.findOne({ _id: reportId, userId: String(req.user.id) });
+    if (!report) {
+      return res.status(404).json({ error: "Report not found" });
+    }
 
     const chatPrompt = `
     You are a helpful AI assistant analyzing a medical report.
@@ -133,15 +142,16 @@ export const pdfQ = async (req, res) => {
     const response = await model.invoke(chatPrompt);
     
     res.json({
-      reply: response.content,
+      reply: messageText(response),
     });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ data: req.body });
+    console.error("Error answering report question:", err.message);
+    res.status(500).json({ error: "Error answering the question" });
   }
 };
 
 // Route 3️⃣: Translate stored analysis by report id and target language
+// Needs authMiddleware in front of it. Only the owner's report is found.
 export const translateReportAnalysis = async (req, res) => {
   try {
     const { id, language } = req.params;
@@ -150,8 +160,11 @@ export const translateReportAnalysis = async (req, res) => {
     if (!targetLang) {
       return res.status(400).json({ error: "Target language is required" });
     }
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({ error: "Report not found" });
+    }
 
-    const report = await Report.findById(id);
+    const report = await Report.findOne({ _id: id, userId: String(req.user.id) });
     if (!report) {
       return res.status(404).json({ error: "Report not found" });
     }
@@ -199,10 +212,14 @@ export const translateReportAnalysis = async (req, res) => {
 };
 
 // Route 4️⃣: Get readability for a stored report
+// Needs authMiddleware in front of it. Only the owner's report is found.
 export const getReportReadability = async (req, res) => {
   try {
     const { id } = req.params;
-    const report = await Report.findById(id);
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(404).json({ error: "Report not found" });
+    }
+    const report = await Report.findOne({ _id: id, userId: String(req.user.id) });
 
     if (!report) {
       return res.status(404).json({ error: "Report not found" });

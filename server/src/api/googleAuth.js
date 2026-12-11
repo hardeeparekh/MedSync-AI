@@ -17,19 +17,20 @@ export const SCOPES = [
   "https://www.googleapis.com/auth/calendar.readonly"
 ];
 
-// Generate Auth URL to send user for login
-export const getAuthUrl = (userId) => {
+// Generate Auth URL to send user for login.
+// `state` is the signed value from routes/oauth.js that names the user.
+export const getAuthUrl = (state) => {
   return oauth2Client.generateAuthUrl({
     access_type: "offline", // important to get refresh_token
     prompt: "consent",      // forces showing consent screen
     scope: SCOPES,
-    state: userId,
+    state,
   });
 };
 
-// Exchange code for tokens
+// Exchange code for tokens.
+// The tokens are returned, not kept on this shared client: it serves every user.
 export const getTokens = async (code) => {
   const { tokens } = await oauth2Client.getToken(code);
-  oauth2Client.setCredentials(tokens);
   return tokens; // contains access_token, refresh_token
 };

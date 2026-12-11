@@ -1,6 +1,8 @@
 import { google } from "googleapis";
 import User from "../models/User.js";
 import Medication from "../models/medicineModel.js";
+import { getClientUrl } from "../utils/clientOrigins.js";
+import { getAppTimeZone } from "../utils/timeZone.js";
 
 // Smart Calendar Sync - Main Controller
 export const syncMedicationsToCalendar = async (req, res) => {
@@ -108,8 +110,8 @@ async function smartSyncMedications(calendar, medications, userId) {
       console.log(`📅 Created ${medicationEvents.length} events for ${medication.pillName}`);
     } catch (error) {
       console.error(`❌ Failed to sync ${medication.pillName}:`, error);
-      depillName: medication.pillName,
-        tails.push({
+      details.push({
+        pillName: medication.pillName,
         error: error.message,
         eventsCreated: 0
       });
@@ -199,11 +201,11 @@ function createMedicationEvent(medication, dosageTime, date, hour, minute) {
     description: description,
     start: {
       dateTime: startDateTime.toISOString(),
-      timeZone: 'UTC'
+      timeZone: getAppTimeZone()
     },
     end: {
       dateTime: endDateTime.toISOString(),
-      timeZone: 'UTC'
+      timeZone: getAppTimeZone()
     },
     reminders: {
       useDefault: false,
@@ -215,7 +217,7 @@ function createMedicationEvent(medication, dosageTime, date, hour, minute) {
     colorId: '11', // Red color for medical events
     source: {
       title: 'MedRemind Health App',
-      url: 'http://localhost:5173/dashboard'
+      url: `${getClientUrl()}/dashboard`
     },
     extendedProperties: {
       private: {

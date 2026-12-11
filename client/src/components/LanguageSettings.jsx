@@ -1,3 +1,4 @@
+import { API_BASE_URL } from "../config.js";
 import React, { useState, useEffect, useRef } from 'react';
 import { Settings, Check } from 'lucide-react';
 import { useLanguage } from '../hooks/useTranslation.js';
@@ -34,7 +35,7 @@ export default function LanguageSettings() {
       // Update backend
       if (token) {
         await axios.put(
-          `${import.meta.env.VITE_API_BASE_URL}/api/languages/user`,
+          `${API_BASE_URL}/api/languages/user`,
           { preferredLanguage: langCode },
           { headers: { Authorization: `Bearer ${token}` } }
         );

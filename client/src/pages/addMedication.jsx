@@ -5,18 +5,44 @@ import {
 } from 'lucide-react';
 import { useMedicine } from '../context/medicationContext';
 import { useNotification } from '../context/notificationContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../hooks/useTranslation.js';
 import BulkMedicineInput from '../components/BulkMedicineInput';
 import Button from '../components/Button';
 import Loader from '../components/Loader';
+import InteractionWarning from '../components/InteractionWarning';
 
 
+// An empty form
+const blankMedication = () => ({
+  pillName: "",
+  pillDescription: "",
+  dosageDays: [],
+  dosageTimes: [],
+  dosageAmount: "",
+  frequency: "",
+  startDate: new Date().toISOString().split('T')[0],
+  endDate: "",
+  caregiverReportDays: 7,
+  stockCount: ""
+});
+
+// A stored date ("2026-01-07T00:00:00.000Z") as the "2026-01-07" a date field needs
+const toDateField = (value) => (value ? String(value).slice(0, 10) : "");
+
+/**
+ * Adds a medicine, or edits one when the address has ?edit=<medicine id>.
+ */
 export default function MedicationEntryForm() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const editId = searchParams.get('edit');
+  const isEditing = Boolean(editId);
   const { sendNotification } = useNotification();
-  const { medication, setMedication, addMedication } = useMedicine();
+  const { medication, setMedication, addMedication, getMedicine, updateMedication } = useMedicine();
   const { translateText, supportedLanguages } = useLanguage();
+  const [editLoading, setEditLoading] = useState(isEditing);
+  const [editError, setEditError] = useState("");
 
   const [currentTime, setCurrentTime] = useState({
     time: "",
@@ -27,12 +53,69 @@ export default function MedicationEntryForm() {
   const [translationPreviews, setTranslationPreviews] = useState({});
   const [isTranslating, setIsTranslating] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false); 
+  // Drug interaction details from the server, shown in a warning before saving
+  const [interaction, setInteraction] = useState(null);
   const weekDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   const reminderOptions = ["5m", "10m", "15m", "30m", "1h"];
   const [mode, setMode] = useState(() => localStorage.getItem("medMode") || "single");
   useEffect(() => {
     localStorage.setItem("medMode", mode);
   }, [mode]);
+
+  // Edit mode: fill the form with the medicine. The form is emptied again
+  // when the page is left, so "Add" never opens with another medicine in it.
+  useEffect(() => {
+    if (!isEditing) return undefined;
+
+    let cancelled = false;
+    setEditLoading(true);
+    setEditError("");
+
+    getMedicine(editId)
+      .then((result) => {
+        if (cancelled) return;
+        if (!result) {
+          setEditError("Please log in again to edit this medicine.");
+        } else if (result.offline) {
+          setEditError("You are offline. Editing a medicine needs a connection.");
+        } else if (!result.ok || !result.data?.data) {
+          setEditError(result.data?.message || "Could not load this medicine.");
+        } else {
+          const med = result.data.data;
+          setMedication({
+            pillName: med.pillName || "",
+            pillDescription: med.pillDescription || "",
+            dosageDays: Array.isArray(med.dosageDays) ? med.dosageDays : [],
+            dosageTimes: (med.dosageTimes || []).map((dose) => ({
+              time: dose.time,
+              remindBefore: dose.remindBefore || "15m",
+              remindAfter: dose.remindAfter || "30m"
+            })),
+            dosageAmount: med.dosageAmount || "",
+            frequency: med.frequency || "",
+            startDate: toDateField(med.startDate),
+            endDate: toDateField(med.endDate),
+            caregiverReportDays: med.caregiverReportDays ?? 7,
+            stockCount: Number.isInteger(med.stockCount) ? String(med.stockCount) : ""
+          });
+        }
+      })
+      .catch((error) => {
+        console.error('Error loading the medicine:', error);
+        if (!cancelled) setEditError("Could not reach the server. Please try again.");
+      })
+      .finally(() => {
+        if (!cancelled) setEditLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+      setMedication(blankMedication());
+    };
+  }, [isEditing, editId, getMedicine, setMedication]);
+
+  // In edit mode the form is always the single entry form
+  const activeMode = isEditing ? "single" : mode;
   // 🌐 Debounced translation preview
   useEffect(() => {
     if (!medication.pillDescription || medication.pillDescription.trim().length === 0) {
@@ -74,6 +157,10 @@ export default function MedicationEntryForm() {
 
   const addDosageTime = () => {
     if (!currentTime.time) { alert("Please select a time"); return; }
+    if (medication.dosageTimes.some(dose => dose.time === currentTime.time)) {
+      alert(`The dosage time ${currentTime.time} is already on the list`);
+      return;
+    }
     const newTime = { ...currentTime, status: "pending", takenAt: null };
     setMedication(prev => ({ ...prev, dosageTimes: [...prev.dosageTimes, newTime] }));
     setCurrentTime({ time: "", remindBefore: "15m", remindAfter: "30m" });
@@ -86,6 +173,9 @@ export default function MedicationEntryForm() {
     }));
   };
 
+  // Doses in stock as typed. Empty means stock is not tracked.
+  const stockText = String(medication.stockCount ?? "").trim();
+
   const getFinalObject = () => ({
 
     pillName: medication.pillName,
@@ -96,8 +186,90 @@ export default function MedicationEntryForm() {
     frequency: medication.frequency,
     startDate: new Date(medication.startDate),
     endDate: medication.endDate ? new Date(medication.endDate) : null,
+    caregiverReportDays: Number(medication.caregiverReportDays) || 7,
+    stockCount: stockText === "" ? null : Number(stockText),
     adherenceHistory: []
   });
+
+  // Saves the medication. `overrideInteractionWarning` is true only after
+  // the user has read the drug interaction warning and chosen to continue.
+  const submitMedication = async (overrideInteractionWarning = false) => {
+    setIsSubmitting(true);
+    try {
+      const result = isEditing
+        ? await updateMedication(
+          editId,
+          {
+            pillName: medication.pillName,
+            pillDescription: medication.pillDescription,
+            dosageDays: medication.dosageDays,
+            dosageTimes: medication.dosageTimes.map(dose => ({
+              time: dose.time,
+              remindBefore: dose.remindBefore,
+              remindAfter: dose.remindAfter
+            })),
+            dosageAmount: medication.dosageAmount,
+            frequency: medication.frequency,
+            startDate: medication.startDate,
+            endDate: medication.endDate || null,
+            caregiverReportDays: Number(medication.caregiverReportDays) || 7,
+            stockCount: stockText === "" ? null : Number(stockText)
+          },
+          { overrideInteractionWarning }
+        )
+        : await addMedication({ overrideInteractionWarning });
+
+      if (!result) {
+        alert(isEditing ? "Please log in again to edit this medication." : "Please log in again to add a medication.");
+        return;
+      }
+
+      if (result.offline) {
+        setInteraction(null);
+        if (isEditing) {
+          // An edit is not kept for later: it could overwrite newer changes.
+          alert("You are offline. Save your changes when you are back online.");
+          return;
+        }
+        alert("You are offline. The medication is saved on this device and will be sent when you are back online.");
+        setMedication(blankMedication());
+        navigate('/dashboard');
+        return;
+      }
+
+      // The server found an interaction with a medicine already on the list
+      if (result.status === 409 && result.data?.interactionDetected) {
+        setInteraction(result.data);
+        return;
+      }
+
+      if (!result.ok) {
+        alert(result.data?.message || "Could not save the medication. Please try again.");
+        return;
+      }
+
+      setInteraction(null);
+
+      if (isEditing) {
+        // Leaving the page empties the form (see the edit effect above)
+        navigate('/medications');
+        return;
+      }
+
+      setShowJson(true);
+      // Navigate back to dashboard after successful submission.
+      // The form is emptied so the next "Add" starts blank.
+      setTimeout(() => {
+        setMedication(blankMedication());
+        navigate('/dashboard');
+      }, 2000);
+    } catch (error) {
+      console.error('Error saving medication:', error);
+      alert("Could not reach the server. Please check your connection and try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   const handleSubmit = async () => {
     if (!medication.pillName) {
@@ -112,34 +284,26 @@ export default function MedicationEntryForm() {
       alert("Please add at least one dosage time");
       return;
     }
-
-    setIsSubmitting(true);
-    try {
-      await addMedication();
-      setShowJson(true);
-      // Navigate back to dashboard after successful submission
-      setTimeout(() => {
-        navigate('/dashboard');
-      }, 2000);
-    } catch (error) {
-      console.error('Error adding medication:', error);
-    } finally {
-      setIsSubmitting(false);
+    const reportDays = Number(medication.caregiverReportDays ?? 7);
+    if (!Number.isInteger(reportDays) || reportDays < 1 || reportDays > 90) {
+      alert("Caregiver report interval must be a whole number of days from 1 to 90");
+      return;
     }
+    if (stockText !== "") {
+      const stock = Number(stockText);
+      if (!Number.isInteger(stock) || stock < 0 || stock > 100000) {
+        alert("Doses in stock must be a whole number from 0 to 100000, or left empty");
+        return;
+      }
+    }
+
+    await submitMedication(false);
   };
 
   const resetForm = () => {
-    setMedication({
-      pillName: "",
-      pillDescription: "",
-      dosageDays: [],
-      dosageTimes: [],
-      dosageAmount: "",
-      frequency: "",
-      startDate: new Date().toISOString().split('T')[0],
-      endDate: ""
-    });
+    setMedication(blankMedication());
     setShowJson(false);
+    setInteraction(null);
   };
 
   return (
@@ -150,21 +314,24 @@ export default function MedicationEntryForm() {
         <header className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <button
-              onClick={() => navigate("/dashboard")}
+              onClick={() => navigate(isEditing ? "/medications" : "/dashboard")}
+              aria-label="Back"
               className="p-3 hover:bg-slate-800/50 rounded-xl transition-all group"
             >
               <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
             </button>
             <div>
               <h1 className="text-3xl font-bold bg-gradient-to-r from-orange-400 to-rose-400 bg-clip-text text-transparent">
-                Add New Medication
+                {isEditing ? "Edit Medication" : "Add New Medication"}
               </h1>
-              <p className="text-slate-400">Create a new medication schedule</p>
+              <p className="text-slate-400">
+                {isEditing ? "Change the schedule or details. The dose history is kept." : "Create a new medication schedule"}
+              </p>
             </div>
           </div>
 
-          {/* Mode Toggle */}
-          <div className="flex gap-2 mb-6">
+          {/* Mode Toggle (adding only) */}
+          <div className={`flex gap-2 mb-6 ${isEditing ? 'hidden' : ''}`}>
             <button
               onClick={() => setMode("single")}
               className={`px-4 py-2 rounded-lg font-semibold transition ${
@@ -195,8 +362,20 @@ export default function MedicationEntryForm() {
           </div>
         </header>
 
+        {/* Edit mode: loading, or the reason the medicine could not be loaded */}
+        {isEditing && editLoading && (
+          <div className="flex items-center justify-center py-12">
+            <Loader size="lg" color="orange" />
+          </div>
+        )}
+        {isEditing && editError && (
+          <div role="alert" className="bg-red-500/15 border border-red-500/40 text-red-200 rounded-xl px-4 py-3">
+            {editError}
+          </div>
+        )}
+
         {/* Main Form Card */}
-        {mode === "single" && (
+        {activeMode === "single" && !(isEditing && (editLoading || editError)) && (
         <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-8 border border-slate-800 space-y-8">
 
 
@@ -417,6 +596,50 @@ export default function MedicationEntryForm() {
             </div>
           </div>
 
+          {/* Caregiver report interval */}
+          <div>
+            <label htmlFor="caregiverReportDays" className="block text-purple-200 font-semibold mb-2">
+              Caregiver report every (days)
+            </label>
+            <input
+              id="caregiverReportDays"
+              type="number"
+              min={1}
+              max={90}
+              step={1}
+              value={medication.caregiverReportDays ?? 7}
+              onChange={e => handleInputChange('caregiverReportDays', e.target.value)}
+              className="w-full md:w-1/2 px-4 py-3 bg-gray-700 bg-opacity-50 border border-purple-500 border-opacity-30 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+            />
+            <p className="text-slate-400 text-sm mt-2">
+              How often your caregiver gets an email with the doses taken, skipped and missed for this medicine.
+              The default is 7 days. Nothing is sent unless you added a caregiver and agreed to share
+              (at sign up, or under Settings).
+            </p>
+          </div>
+
+          {/* Doses in stock */}
+          <div>
+            <label htmlFor="stockCount" className="block text-purple-200 font-semibold mb-2">
+              Doses in stock (optional)
+            </label>
+            <input
+              id="stockCount"
+              type="number"
+              min={0}
+              max={100000}
+              step={1}
+              value={medication.stockCount ?? ""}
+              onChange={e => handleInputChange('stockCount', e.target.value)}
+              placeholder="e.g., 30"
+              className="w-full md:w-1/2 px-4 py-3 bg-gray-700 bg-opacity-50 border border-purple-500 border-opacity-30 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
+            />
+            <p className="text-slate-400 text-sm mt-2">
+              How many doses you have now. Each dose you mark as taken uses one, and you get a refill
+              reminder 5 days before they run out. Leave it empty if you do not want stock tracked.
+            </p>
+          </div>
+
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-3 pt-4">
             <button
@@ -429,19 +652,30 @@ export default function MedicationEntryForm() {
             }`}
           >
             <Check size={24} />
-            {isSubmitting ? "Submitting..." : "Create Medication Entry"}
+            {isSubmitting
+              ? (isEditing ? "Saving..." : "Submitting...")
+              : (isEditing ? "Save Changes" : "Create Medication Entry")}
           </button>
-            <button 
-              onClick={resetForm} 
-              className="px-8 py-4 bg-gray-700 bg-opacity-50 text-purple-200 font-semibold rounded-lg hover:bg-opacity-70 transition"
-            >
-              Reset
-            </button>
+            {isEditing ? (
+              <button
+                onClick={() => navigate('/medications')}
+                className="px-8 py-4 bg-gray-700 bg-opacity-50 text-purple-200 font-semibold rounded-lg hover:bg-opacity-70 transition"
+              >
+                Cancel
+              </button>
+            ) : (
+              <button
+                onClick={resetForm}
+                className="px-8 py-4 bg-gray-700 bg-opacity-50 text-purple-200 font-semibold rounded-lg hover:bg-opacity-70 transition"
+              >
+                Reset
+              </button>
+            )}
           </div>
         </div>
         )}
 
-        {mode === "bulk" && (
+        {activeMode === "bulk" && (
           <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-8 border border-slate-800">
             <BulkMedicineInput />
           </div>
@@ -474,6 +708,20 @@ export default function MedicationEntryForm() {
           </div>
         )}
       </div>
+
+      {/* Drug interaction warning: shown when the server refuses the save */}
+      {interaction && (
+        <InteractionWarning
+          interactions={interaction.interactions || []}
+          highestSeverity={interaction.highestSeverity}
+          blocked={interaction.blocked === true}
+          onCancel={() => setInteraction(null)}
+          onOverride={() => {
+            setInteraction(null);
+            submitMedication(true);
+          }}
+        />
+      )}
     </div>
   );
 }
