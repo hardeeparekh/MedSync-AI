@@ -139,7 +139,9 @@ const generateReport = async (req, res) => {
             const pdfBuffer = buildReportPdfBuffer(JsonPayload);
             const fileId = crypto.randomBytes(24).toString('hex');
             reportCache.set(fileId, pdfBuffer);
-            downloadUrl = `${req.protocol}://${req.get('host')}/api/report/download/${fileId}`;
+            const forwardedProto = req.get('x-forwarded-proto')?.split(',')[0]?.trim();
+            const protocol = forwardedProto || req.protocol;
+            downloadUrl = `${protocol}://${req.get('host')}/api/report/download/${fileId}`;
         }
 
         res.status(200).json({
