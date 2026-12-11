@@ -17,8 +17,10 @@
 import mongoose from "mongoose";
 import Medication from "../models/medicineModel.js";
 import Notification from "../models/todayNotifications.js";
+import User from "../models/User.js";
 import { generatePersonalizedNotification, sendNotification } from "../api/notificationController.js";
 import { addDays, dayKey, doseDateTime, findLogEntry, isScheduledOn, startOfDay, weekdayName } from "./adherenceService.js";
+import { sendMedicationReminderEmail } from "./emailService.js";
 
 /** The snooze lengths a user can choose, in minutes. */
 export const SNOOZE_MINUTES = [5, 10, 15, 30, 60];
@@ -167,6 +169,23 @@ async function fireReminder({ userId, medId, doseTime, doseAt, type }) {
     medicineName: medicine.pillName,
     doseTime,
   });
+
+  try {
+    const patient = await User.findById(userId).select("name email isVerified").lean();
+    if (patient?.email && patient.isVerified !== false) {
+      await sendMedicationReminderEmail({
+        to: patient.email,
+        patientName: patient.name,
+        pillName: medicine.pillName,
+        dosageAmount: medicine.dosageAmount,
+        doseTime,
+        title: text.title,
+        message: text.message,
+      });
+    }
+  } catch (err) {
+    console.error("Failed to send medication reminder email:", err.message);
+  }
 
   await Medication.updateOne(
     { _id: medId, userId, "dosageTimes.time": doseTime },

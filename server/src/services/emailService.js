@@ -18,6 +18,8 @@ import nodemailer from 'nodemailer';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { escapeHtml } from './caregiverReportTemplate.js';
+import { getClientUrl } from '../utils/clientOrigins.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -170,6 +172,67 @@ export const sendCaregiverReportEmail = async ({ to, subject, text, html }) => {
         return true;
     } catch (error) {
         console.error('Error sending caregiver report email:', error.message);
+        return false;
+    }
+};
+
+/**
+ * Sends a medication dose reminder email to the patient.
+ * Returns true if delivered, false if skipped (unconfigured) or failed.
+ */
+export const sendMedicationReminderEmail = async ({
+    to,
+    patientName,
+    pillName,
+    dosageAmount,
+    doseTime,
+    title,
+    message,
+}) => {
+    if (!to || !isEmailConfigured()) return false;
+
+    const dashboardUrl = `${getClientUrl()}/dashboard`;
+    const subject = title || `Medication Reminder: ${pillName} (${doseTime})`;
+    const greeting = patientName ? `Hello ${patientName},` : 'Hello,';
+    const dosageLine = dosageAmount ? `Dosage: ${dosageAmount}` : '';
+    const text = [
+        greeting,
+        '',
+        message || `It is time to take ${pillName} (${doseTime}).`,
+        dosageLine,
+        `Scheduled time: ${doseTime}`,
+        '',
+        `Mark your dose as taken on your dashboard: ${dashboardUrl}`,
+        '',
+        '— MedRemind',
+    ].filter((line, idx, arr) => line !== '' || (idx > 0 && arr[idx - 1] !== '')).join('\n');
+
+    const html = `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px;">
+            <h2 style="color: #0d9488; margin-top: 0;">${escapeHtml(subject)}</h2>
+            <p>${escapeHtml(greeting)}</p>
+            <p>${escapeHtml(message || `It is time to take ${pillName} (${doseTime}).`)}</p>
+            <div style="background-color: #f8fafc; padding: 12px 16px; border-radius: 8px; border: 1px solid #e2e8f0; margin: 16px 0;">
+                <p style="margin: 4px 0;"><strong>Medicine:</strong> ${escapeHtml(pillName)}</p>
+                ${dosageAmount ? `<p style="margin: 4px 0;"><strong>Dosage:</strong> ${escapeHtml(dosageAmount)}</p>` : ''}
+                <p style="margin: 4px 0;"><strong>Scheduled time:</strong> ${escapeHtml(doseTime)}</p>
+            </div>
+            <p style="margin: 20px 0;">
+                <a href="${escapeHtml(dashboardUrl)}" style="display: inline-block; background-color: #0d9488; color: #ffffff; text-decoration: none; font-weight: bold; padding: 12px 20px; border-radius: 8px;">
+                    Open Dashboard to Mark Dose Taken
+                </a>
+            </p>
+            <p style="font-size: 12px; color: #64748b;">Or copy this link: <a href="${escapeHtml(dashboardUrl)}" style="color: #0d9488;">${escapeHtml(dashboardUrl)}</a></p>
+            <p style="font-size: 12px; color: #64748b; margin-bottom: 0;">MedRemind Medication Assistant</p>
+        </div>
+    `;
+
+    try {
+        const info = await sendEmail({ to, subject, text, html });
+        console.log('Medication reminder email sent:', info.messageId);
+        return true;
+    } catch (error) {
+        console.error('Error sending medication reminder email:', error.message);
         return false;
     }
 };
