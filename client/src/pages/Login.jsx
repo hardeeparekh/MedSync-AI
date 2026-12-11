@@ -70,32 +70,32 @@ export default function Login() {
 
 
   return (
-    <div className="flex items-center justify-center h-screen bg-gray-900 text-white p-4">
-      <div className="bg-gray-800 p-8 rounded-2xl w-full max-w-md shadow-2xl border border-gray-700">
+    <div className="flex items-center justify-center min-h-screen bg-slate-50 text-slate-900 p-4">
+      <div className="bg-white p-8 sm:p-10 rounded-2xl w-full max-w-md shadow-sm border border-slate-200">
         <form onSubmit={handleSubmit}>
-          <h2 className="text-3xl font-extrabold mb-6 text-center text-green-400">Welcome Back</h2>
+          <h2 className="text-2xl font-semibold tracking-tight mb-6 text-center text-slate-900">Welcome Back</h2>
           
-          {error && <div className="bg-red-500/20 border border-red-500 text-red-500 p-3 rounded-lg mb-4 text-sm">{error}</div>}
+          {error && <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl mb-4 text-sm">{error}</div>}
           
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">Email Address</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">Email Address</label>
               <input
                 name="email"
                 type="email"
                 placeholder="john@example.com"
-                className="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-green-500 focus:outline-none transition-all"
+                className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
                 onChange={handleChange}
                 required
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-400 mb-1">Password</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
               <input
                 name="password"
                 type="password"
                 placeholder="••••••••"
-                className="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-green-500 focus:outline-none transition-all"
+                className="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
                 onChange={handleChange}
                 required
               />
@@ -105,30 +105,30 @@ export default function Login() {
           <button 
             type="submit"
             disabled={loading}
-            className="mt-8 bg-green-600 hover:bg-green-700 disabled:bg-green-800 w-full p-3 rounded-lg font-bold text-lg transition-colors shadow-lg"
+            className="mt-8 w-full py-3 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-xl shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 disabled:opacity-50"
           >
             {loading ? "Logging in..." : "Login"}
           </button>
 
           <div className="mt-6 flex flex-col items-center">
             <div className="w-full flex items-center mb-6">
-              <div className="flex-1 h-px bg-gray-700"></div>
-              <span className="px-3 text-sm text-gray-500 font-medium">OR</span>
-              <div className="flex-1 h-px bg-gray-700"></div>
+              <div className="flex-1 h-px bg-slate-200"></div>
+              <span className="px-3 text-xs text-slate-400 font-medium uppercase tracking-wide">OR</span>
+              <div className="flex-1 h-px bg-slate-200"></div>
             </div>
             
             <GoogleLogin
               onSuccess={handleGoogleSuccess}
               onError={() => setError("Google Login Failed")}
-              theme="filled_blue"
+              theme="outline"
               shape="pill"
               text="continue_with"
               width="350"
             />
           </div>
           
-          <p className="mt-6 text-center text-sm text-gray-400">
-            Don't have an account? <a href="/signup" className="text-blue-400 hover:underline">Sign Up</a>
+          <p className="mt-6 text-center text-sm text-slate-600">
+            Don't have an account? <a href="/signup" className="text-teal-700 font-medium hover:underline">Sign Up</a>
           </p>
         </form>
       </div>

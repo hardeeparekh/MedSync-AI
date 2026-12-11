@@ -23,7 +23,7 @@ export const TranslationBadge = ({
 
   return (
     <div
-      className={`inline-flex items-center gap-2 px-2 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-medium border border-blue-300 ${className}`}
+      className={`inline-flex items-center gap-2 px-2 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-medium border border-sky-200 ${className}`}
       role="status"
       aria-label={`Translated from ${getLanguageLabel(originalLanguage)} to ${getLanguageLabel(currentLanguage)}`}
     >
@@ -34,7 +34,7 @@ export const TranslationBadge = ({
       {onShowOriginal && (
         <button
           onClick={onShowOriginal}
-          className="ml-1 p-0.5 rounded hover:bg-blue-200 transition-colors"
+          className="ml-1 p-0.5 rounded hover:bg-sky-100 transition-colors"
           title={`View original ${getLanguageLabel(originalLanguage)} text`}
           aria-label={`Show original ${getLanguageLabel(originalLanguage)} version`}
         >

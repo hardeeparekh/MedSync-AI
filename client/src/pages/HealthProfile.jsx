@@ -168,32 +168,32 @@ function HealthProfile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-4 border-orange-500 border-t-transparent mx-auto mb-4"></div>
-          <p className="text-white text-lg">Loading your health profile...</p>
+          <div className="animate-spin rounded-full h-16 w-16 border-4 border-teal-600 border-t-transparent mx-auto mb-4"></div>
+          <p className="text-slate-600 text-lg">Loading your health profile...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white">
-      <div className="max-w-6xl mx-auto p-6 space-y-6">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div className="max-w-6xl mx-auto px-6 py-8 space-y-6">
         {/* Header */}
         <header className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <button
               onClick={() => navigate("/dashboard")}
-              className="p-3 hover:bg-slate-800/50 rounded-xl transition-all group"
+              className="p-2.5 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl shadow-sm transition-colors group"
             >
-              <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
+              <ArrowLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
             </button>
             <div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-orange-400 to-rose-400 bg-clip-text text-transparent">
+              <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
                 Health Profile
               </h1>
-              <p className="text-slate-400">Manage your health information</p>
+              <p className="text-slate-500">Manage your health information</p>
             </div>
           </div>
 
@@ -201,7 +201,7 @@ function HealthProfile() {
             {!editMode && profile && (
               <button
                 onClick={() => setEditMode(true)}
-                className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 rounded-xl font-medium transition-all shadow-lg"
+                className="flex items-center space-x-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-medium transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40"
               >
                 <Edit3 className="w-5 h-5" />
                 <span>Edit Profile</span>
@@ -210,7 +210,7 @@ function HealthProfile() {
 
             <button
               onClick={() => navigate("/analytics")}
-              className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-purple-500 to-violet-500 hover:from-purple-600 hover:to-violet-600 rounded-xl font-medium transition-all shadow-lg"
+              className="flex items-center space-x-2 px-5 py-2.5 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-xl font-medium transition-colors shadow-sm"
             >
               <BarChart3 className="w-5 h-5" />
               <span>Analytics</span>
@@ -224,14 +224,14 @@ function HealthProfile() {
               {/* Main Profile Info */}
               <div className="lg:col-span-2 space-y-6">
                 {/* Basic Info Card */}
-                <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 border border-slate-800">
+                <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
                   <div className="flex items-center space-x-3 mb-6">
-                    <div className="w-12 h-12 bg-gradient-to-br from-orange-500/20 to-rose-500/20 rounded-xl flex items-center justify-center">
-                      <User className="w-6 h-6 text-orange-400" />
+                    <div className="w-12 h-12 bg-teal-50 rounded-xl flex items-center justify-center">
+                      <User className="w-6 h-6 text-teal-600" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-bold">Basic Information</h2>
-                      <p className="text-slate-400 text-sm">
+                      <h2 className="text-lg font-semibold text-slate-900">Basic Information</h2>
+                      <p className="text-slate-500 text-sm">
                         Your personal details
                       </p>
                     </div>
@@ -276,23 +276,23 @@ function HealthProfile() {
                 </div>
 
                 {/* Medical History Card */}
-                <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 border border-slate-800">
+                <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
                   <div className="flex items-center space-x-3 mb-6">
-                    <div className="w-12 h-12 bg-gradient-to-br from-emerald-500/20 to-green-500/20 rounded-xl flex items-center justify-center">
-                      <Stethoscope className="w-6 h-6 text-emerald-400" />
+                    <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center">
+                      <Stethoscope className="w-6 h-6 text-emerald-600" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-bold">Medical History</h2>
-                      <p className="text-slate-400 text-sm">
+                      <h2 className="text-lg font-semibold text-slate-900">Medical History</h2>
+                      <p className="text-slate-500 text-sm">
                         Conditions, allergies & medications
                       </p>
                     </div>
                   </div>
 
                   <div className="space-y-4">
-                    <div className="bg-slate-800/50 rounded-xl p-4">
+                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
                       <div className="flex items-center space-x-2 mb-2">
-                        <AlertTriangle className="w-5 h-5 text-red-400" />
+                        <AlertTriangle className="w-5 h-5 text-red-600" />
                         <span className="font-medium">Medical Conditions</span>
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -301,22 +301,22 @@ function HealthProfile() {
                           profile.medicalConditions.map((condition, idx) => (
                             <span
                               key={idx}
-                              className="px-3 py-1 bg-red-500/20 border border-red-500/30 rounded-lg text-sm"
+                              className="px-3 py-1 bg-red-50 border border-red-200 text-red-700 rounded-full text-sm font-medium"
                             >
                               {condition}
                             </span>
                           ))
                         ) : (
-                          <span className="text-slate-400 text-sm">
+                          <span className="text-slate-500 text-sm">
                             No conditions recorded
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <div className="bg-slate-800/50 rounded-xl p-4">
+                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
                       <div className="flex items-center space-x-2 mb-2">
-                        <Shield className="w-5 h-5 text-amber-400" />
+                        <Shield className="w-5 h-5 text-amber-600" />
                         <span className="font-medium">Allergies</span>
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -324,22 +324,22 @@ function HealthProfile() {
                           profile.allergies.map((allergy, idx) => (
                             <span
                               key={idx}
-                              className="px-3 py-1 bg-amber-500/20 border border-amber-500/30 rounded-lg text-sm"
+                              className="px-3 py-1 bg-amber-50 border border-amber-200 text-amber-700 rounded-full text-sm font-medium"
                             >
                               {allergy}
                             </span>
                           ))
                         ) : (
-                          <span className="text-slate-400 text-sm">
+                          <span className="text-slate-500 text-sm">
                             No allergies recorded
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <div className="bg-slate-800/50 rounded-xl p-4">
+                    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
                       <div className="flex items-center space-x-2 mb-2">
-                        <Pill className="w-5 h-5 text-cyan-400" />
+                        <Pill className="w-5 h-5 text-sky-600" />
                         <span className="font-medium">Current Medications</span>
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -348,13 +348,13 @@ function HealthProfile() {
                           profile.medications.map((medication, idx) => (
                             <span
                               key={idx}
-                              className="px-3 py-1 bg-cyan-500/20 border border-cyan-500/30 rounded-lg text-sm"
+                              className="px-3 py-1 bg-sky-50 border border-sky-200 text-sky-700 rounded-full text-sm font-medium"
                             >
                               {medication}
                             </span>
                           ))
                         ) : (
-                          <span className="text-slate-400 text-sm">
+                          <span className="text-slate-500 text-sm">
                             No medications recorded
                           </span>
                         )}
@@ -366,14 +366,14 @@ function HealthProfile() {
 
               {/* Emergency Contact Sidebar */}
               <div className="space-y-6">
-                <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 border border-slate-800">
+                <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
                   <div className="flex items-center space-x-3 mb-6">
-                    <div className="w-12 h-12 bg-gradient-to-br from-red-500/20 to-rose-500/20 rounded-xl flex items-center justify-center">
-                      <Users className="w-6 h-6 text-red-400" />
+                    <div className="w-12 h-12 bg-rose-50 rounded-xl flex items-center justify-center">
+                      <Users className="w-6 h-6 text-rose-600" />
                     </div>
                     <div>
-                      <h2 className="text-xl font-bold">Emergency Contact</h2>
-                      <p className="text-slate-400 text-sm">
+                      <h2 className="text-lg font-semibold text-slate-900">Emergency Contact</h2>
+                      <p className="text-slate-500 text-sm">
                         In case of emergency
                       </p>
                     </div>
@@ -381,19 +381,19 @@ function HealthProfile() {
 
                   {profile.emergencyContact ? (
                     <div className="space-y-4">
-                      <div className="bg-slate-800/50 rounded-xl p-4">
+                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
                         <div className="flex items-center space-x-2 mb-2">
                           <User className="w-5 h-5 text-slate-400" />
-                          <span className="text-sm text-slate-400">Name</span>
+                          <span className="text-sm text-slate-500">Name</span>
                         </div>
                         <p className="font-medium">
                           {profile.emergencyContact.name}
                         </p>
                       </div>
-                      <div className="bg-slate-800/50 rounded-xl p-4">
+                      <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
                         <div className="flex items-center space-x-2 mb-2">
                           <Phone className="w-5 h-5 text-slate-400" />
-                          <span className="text-sm text-slate-400">Phone</span>
+                          <span className="text-sm text-slate-500">Phone</span>
                         </div>
                         <p className="font-medium">
                           {profile.emergencyContact.phone}
@@ -402,20 +402,20 @@ function HealthProfile() {
                     </div>
                   ) : (
                     <div className="text-center py-6">
-                      <Users className="w-16 h-16 text-slate-600 mx-auto mb-3" />
-                      <p className="text-slate-400">No emergency contact set</p>
+                      <Users className="w-16 h-16 text-slate-300 mx-auto mb-3" />
+                      <p className="text-slate-500">No emergency contact set</p>
                     </div>
                   )}
                 </div>
 
                 {/* Health Stats */}
-                <div className="bg-gradient-to-br from-purple-500/20 to-violet-500/20 backdrop-blur-xl rounded-2xl p-6 border border-purple-500/30">
-                  <Heart className="w-8 h-8 text-purple-400 mb-3" />
-                  <h3 className="font-bold text-lg mb-2">Health Score</h3>
-                  <div className="text-3xl font-bold text-purple-400 mb-2">
+                <div className="bg-teal-50 rounded-2xl p-6 border border-teal-200">
+                  <Heart className="w-8 h-8 text-teal-600 mb-3" />
+                  <h3 className="font-semibold text-slate-900 text-lg mb-2">Health Score</h3>
+                  <div className="text-3xl font-semibold text-teal-700 mb-2">
                     8.5/10
                   </div>
-                  <p className="text-sm text-slate-300">
+                  <p className="text-sm text-slate-600">
                     Your profile is complete and up-to-date! 🎯
                   </p>
                 </div>
@@ -424,19 +424,19 @@ function HealthProfile() {
           ) : (
             <div className="flex items-center justify-center min-h-[400px]">
               <div className="text-center">
-                <div className="w-24 h-24 bg-gradient-to-br from-orange-500/20 to-rose-500/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
-                  <User className="w-12 h-12 text-orange-400" />
+                <div className="w-24 h-24 bg-teal-50 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                  <User className="w-12 h-12 text-teal-600" />
                 </div>
-                <h2 className="text-2xl font-bold mb-4">
+                <h2 className="text-2xl font-semibold text-slate-900 mb-4">
                   Create Your Health Profile
                 </h2>
-                <p className="text-slate-400 mb-6 max-w-md">
+                <p className="text-slate-500 mb-6 max-w-md">
                   Set up your health information to get personalized insights
                   and better care recommendations.
                 </p>
                 <button
                   onClick={() => setEditMode(true)}
-                  className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 rounded-xl font-medium transition-all shadow-lg mx-auto"
+                  className="flex items-center space-x-2 px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-medium transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 mx-auto"
                 >
                   <Plus className="w-5 h-5" />
                   <span>Create Profile</span>
@@ -445,15 +445,15 @@ function HealthProfile() {
             </div>
           )
         ) : (
-          <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 border border-slate-800">
+          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center space-x-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-orange-500/20 to-rose-500/20 rounded-xl flex items-center justify-center">
-                  <Edit3 className="w-6 h-6 text-orange-400" />
+                <div className="w-12 h-12 bg-teal-50 rounded-xl flex items-center justify-center">
+                  <Edit3 className="w-6 h-6 text-teal-600" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold">Edit Health Profile</h2>
-                  <p className="text-slate-400 text-sm">
+                  <h2 className="text-lg font-semibold text-slate-900">Edit Health Profile</h2>
+                  <p className="text-slate-500 text-sm">
                     Update your health information
                   </p>
                 </div>
@@ -463,8 +463,8 @@ function HealthProfile() {
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Basic Information */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold flex items-center space-x-2">
-                  <User className="w-5 h-5 text-orange-400" />
+                <h3 className="text-base font-semibold text-slate-900 flex items-center space-x-2">
+                  <User className="w-5 h-5 text-teal-600" />
                   <span>Basic Information</span>
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -518,13 +518,13 @@ function HealthProfile() {
 
               {/* Medical History */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold flex items-center space-x-2">
-                  <Stethoscope className="w-5 h-5 text-emerald-400" />
+                <h3 className="text-base font-semibold text-slate-900 flex items-center space-x-2">
+                  <Stethoscope className="w-5 h-5 text-emerald-600" />
                   <span>Medical History</span>
                 </h3>
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <label className="text-slate-300 font-medium">
+                    <label className="text-sm font-medium text-slate-700">
                       Medical Conditions
                     </label>
                     <textarea
@@ -544,11 +544,11 @@ function HealthProfile() {
                       }}
                       placeholder="Diabetes, Hypertension, Heart Disease (separate with commas)"
                       rows={3}
-                      className="w-full p-4 rounded-xl bg-slate-800/50 text-white border border-slate-700 focus:border-orange-500 focus:outline-none transition-all placeholder-slate-500 resize-none"
+                      className="w-full p-4 rounded-xl bg-white text-slate-900 border border-slate-300 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition placeholder:text-slate-400 resize-none"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-slate-300 font-medium">
+                    <label className="text-sm font-medium text-slate-700">
                       Allergies
                     </label>
                     <textarea
@@ -568,11 +568,11 @@ function HealthProfile() {
                       }}
                       placeholder="Peanuts, Penicillin, Shellfish (separate with commas)"
                       rows={3}
-                      className="w-full p-4 rounded-xl bg-slate-800/50 text-white border border-slate-700 focus:border-orange-500 focus:outline-none transition-all placeholder-slate-500 resize-none"
+                      className="w-full p-4 rounded-xl bg-white text-slate-900 border border-slate-300 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition placeholder:text-slate-400 resize-none"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-slate-300 font-medium">
+                    <label className="text-sm font-medium text-slate-700">
                       Current Medications
                     </label>
                     <textarea
@@ -592,7 +592,7 @@ function HealthProfile() {
                       }}
                       placeholder="Aspirin, Metformin, Lisinopril (separate with commas)"
                       rows={3}
-                      className="w-full p-4 rounded-xl bg-slate-800/50 text-white border border-slate-700 focus:border-orange-500 focus:outline-none transition-all placeholder-slate-500 resize-none"
+                      className="w-full p-4 rounded-xl bg-white text-slate-900 border border-slate-300 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition placeholder:text-slate-400 resize-none"
                     />
                   </div>
                 </div>
@@ -600,8 +600,8 @@ function HealthProfile() {
 
               {/* Emergency Contact */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold flex items-center space-x-2">
-                  <Users className="w-5 h-5 text-red-400" />
+                <h3 className="text-base font-semibold text-slate-900 flex items-center space-x-2">
+                  <Users className="w-5 h-5 text-red-600" />
                   <span>Emergency Contact</span>
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -622,18 +622,18 @@ function HealthProfile() {
                 </div>
               </div>
 
-              <div className="flex justify-end space-x-4 pt-6 border-t border-slate-700">
+              <div className="flex justify-end space-x-3 pt-6 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setEditMode(false)}
-                  className="flex items-center space-x-2 px-6 py-3 bg-slate-700 hover:bg-slate-600 rounded-xl font-medium transition-all"
+                  className="flex items-center space-x-2 px-6 py-3 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-xl font-medium transition-colors shadow-sm"
                 >
                   <X className="w-5 h-5" />
                   <span>Cancel</span>
                 </button>
                 <button
                   type="submit"
-                  className="flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 rounded-xl font-medium transition-all shadow-lg"
+                  className="flex items-center space-x-2 px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white rounded-xl font-medium transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40"
                 >
                   <Save className="w-5 h-5" />
                   <span>Save Profile</span>
@@ -652,12 +652,12 @@ export default HealthProfile;
 // Helper component for info display
 function InfoCard({ icon: Icon, label, value }) {
   return (
-    <div className="bg-slate-800/50 rounded-xl p-4 hover:bg-slate-800/70 transition-all">
+    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 hover:border-slate-300 transition-colors">
       <div className="flex items-center space-x-2 mb-2">
         <Icon className="w-5 h-5 text-slate-400" />
-        <span className="text-slate-400 text-sm">{label}</span>
+        <span className="text-slate-500 text-sm">{label}</span>
       </div>
-      <p className="font-medium text-lg">{value || "Not set"}</p>
+      <p className="font-medium text-lg text-slate-900">{value || "Not set"}</p>
     </div>
   );
 }
@@ -673,14 +673,14 @@ function InputField({
 }) {
   return (
     <div className="space-y-2">
-      <label className="text-slate-300 font-medium">{label}</label>
+      <label className="text-sm font-medium text-slate-700">{label}</label>
       <input
         type={type}
         name={name}
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className="w-full p-4 rounded-xl bg-slate-800/50 text-white border border-slate-700 focus:border-orange-500 focus:outline-none transition-all placeholder-slate-500"
+        className="w-full px-4 py-3 rounded-xl bg-white text-slate-900 border border-slate-300 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition placeholder:text-slate-400"
       />
     </div>
   );

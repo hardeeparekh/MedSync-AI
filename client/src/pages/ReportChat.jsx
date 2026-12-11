@@ -107,21 +107,21 @@ const ReportChat = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white flex flex-col">
-      <header className="bg-slate-900/50 backdrop-blur-xl border-b border-slate-800 p-4 flex items-center justify-between gap-4 flex-wrap">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+      <header className="sticky top-0 z-10 bg-white/90 border-b border-slate-200 px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center space-x-3">
-          <FileText className="w-6 h-6 text-orange-400" />
-          <h1 className="text-xl font-bold">Report Chat</h1>
+          <div className="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm"><FileText className="w-5 h-5" /></div>
+          <h1 className="text-xl font-semibold text-slate-900">Report Chat</h1>
         </div>
         
         <div className="flex items-center gap-4 flex-1 min-w-fit justify-end">
           {/* Language selector */}
-          <div className="flex items-center gap-2 bg-slate-800/50 px-3 py-2 rounded-lg border border-slate-700">
-            <Globe size={16} className="text-orange-400" />
+          <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-slate-300">
+            <Globe size={16} className="text-teal-600" />
             <select
               value={selectedLanguage}
               onChange={(e) => setSelectedLanguage(e.target.value)}
-              className="bg-transparent text-white text-sm focus:outline-none"
+              className="bg-transparent text-slate-700 text-sm focus:outline-none"
             >
               {supportedLanguages.map((lang) => (
                 <option key={lang.code} value={lang.code}>
@@ -140,7 +140,7 @@ const ReportChat = () => {
                 setSelectedReport(report);
                 setMessages([]);
               }}
-              className="w-full px-4 py-2 bg-slate-800/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-all text-white appearance-none"
+              className="w-full px-4 py-2 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all appearance-none text-sm"
             >
               <option value="" disabled>Select a report to discuss</option>
               {reports.map(report => (
@@ -156,22 +156,22 @@ const ReportChat = () => {
         {messages.length === 0 ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
-              <FileText className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-              <h2 className="text-2xl font-bold">Select a Report</h2>
-              <p className="text-slate-400">Choose a report from the dropdown above to start chatting.</p>
+              <div className="w-16 h-16 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto mb-4"><FileText className="w-8 h-8" /></div>
+              <h2 className="text-2xl font-semibold text-slate-900">Select a Report</h2>
+              <p className="text-slate-500 mt-1">Choose a report from the dropdown above to start chatting.</p>
             </div>
           </div>
         ) : (
           messages.map((msg, idx) => (
             <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
               <div className={`flex items-start space-x-2 max-w-[80%] ${msg.role === 'user' ? 'flex-row-reverse space-x-reverse' : ''}`}>
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${msg.role === 'user' ? 'bg-gradient-to-br from-slate-700 to-slate-800' : 'bg-gradient-to-br from-orange-500 to-rose-500'}`}>
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${msg.role === 'user' ? 'bg-slate-200 text-slate-600' : 'bg-teal-50 text-teal-600'}`}>
                   {msg.role === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
                 </div>
-                <div className={`px-3 py-2 rounded-xl ${msg.role === 'user' ? 'bg-slate-800/70 backdrop-blur-xl' : msg.role === 'error' ? 'bg-red-900/30 backdrop-blur-xl border border-red-500/30' : 'bg-slate-900/50 backdrop-blur-xl border border-slate-700/50'}`}>
+                <div className={`px-3 py-2 rounded-xl ${msg.role === 'user' ? 'bg-teal-600 text-white shadow-sm' : msg.role === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-white border border-slate-200 text-slate-800 shadow-sm'}`}>
                   <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{msg.content}</p>
                   {msg.language && msg.language !== 'en' && (
-                    <p className="text-xs text-slate-400 mt-1 italic">({supportedLanguages.find(l => l.code === msg.language)?.nativeName || msg.language})</p>
+                    <p className="text-xs opacity-70 mt-1 italic">({supportedLanguages.find(l => l.code === msg.language)?.nativeName || msg.language})</p>
                   )}
                 </div>
               </div>
@@ -181,11 +181,11 @@ const ReportChat = () => {
         {translatingMessage && (
           <div className="flex justify-start">
             <div className="flex items-start space-x-2">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-slate-700">
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-teal-50 text-teal-600">
                 <Loader className="w-4 h-4 animate-spin" />
               </div>
-              <div className="px-3 py-2 rounded-xl bg-slate-800/70 backdrop-blur-xl">
-                <p className="text-sm text-slate-400 italic">{translatingMessage}</p>
+              <div className="px-3 py-2 rounded-xl bg-white border border-slate-200 shadow-sm">
+                <p className="text-sm text-slate-500 italic">{translatingMessage}</p>
               </div>
             </div>
           </div>
@@ -193,7 +193,7 @@ const ReportChat = () => {
         <div ref={chatEndRef} />
       </main>
 
-      <footer className="bg-slate-900/50 backdrop-blur-xl border-t border-slate-800 p-4">
+      <footer className="bg-white border-t border-slate-200 p-4">
         <div className="flex items-center space-x-2">
           <input
             type="text"
@@ -201,13 +201,13 @@ const ReportChat = () => {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
             placeholder={selectedReport ? `Ask about ${selectedReport.filename}...` : "Select a report first..."}
-            className="w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500 transition-all text-white"
+            className="w-full px-4 py-3 bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all disabled:bg-slate-50"
             disabled={!selectedReport || loading}
           />
           <button
             onClick={handleSendMessage}
             disabled={!input.trim() || !selectedReport || loading}
-            className="px-4 py-3 bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-medium rounded-xl transition-all shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-4 py-3 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-xl shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? <Loader className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
           </button>

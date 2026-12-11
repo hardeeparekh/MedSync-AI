@@ -19,13 +19,13 @@ const toKey = (year, month, day) => `${year}-${pad(month + 1)}-${pad(day)}`;
 
 // How each dose status is shown
 const STATUS = {
-  taken: { label: 'Taken', icon: CheckCircle, text: 'text-emerald-300', chip: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' },
-  delayed: { label: 'Taken late', icon: AlertCircle, text: 'text-amber-300', chip: 'bg-amber-500/15 border-amber-500/40 text-amber-300' },
-  skipped: { label: 'Skipped', icon: SkipForward, text: 'text-sky-300', chip: 'bg-sky-500/15 border-sky-500/40 text-sky-300' },
-  missed: { label: 'Missed', icon: XCircle, text: 'text-red-300', chip: 'bg-red-500/15 border-red-500/40 text-red-300' },
-  unlogged: { label: 'Not logged', icon: XCircle, text: 'text-red-300', chip: 'bg-red-500/15 border-red-500/40 text-red-300' },
-  pending: { label: 'Due, not logged yet', icon: Clock, text: 'text-orange-300', chip: 'bg-orange-500/15 border-orange-500/40 text-orange-300' },
-  upcoming: { label: 'Upcoming', icon: Clock, text: 'text-slate-400', chip: 'bg-slate-700/40 border-slate-600 text-slate-300' },
+  taken: { label: 'Taken', icon: CheckCircle, text: 'text-emerald-700', chip: 'bg-emerald-50 border-emerald-200 text-emerald-700' },
+  delayed: { label: 'Taken late', icon: AlertCircle, text: 'text-amber-700', chip: 'bg-amber-50 border-amber-200 text-amber-700' },
+  skipped: { label: 'Skipped', icon: SkipForward, text: 'text-sky-700', chip: 'bg-sky-50 border-sky-200 text-sky-700' },
+  missed: { label: 'Missed', icon: XCircle, text: 'text-red-700', chip: 'bg-red-50 border-red-200 text-red-700' },
+  unlogged: { label: 'Not logged', icon: XCircle, text: 'text-red-700', chip: 'bg-red-50 border-red-200 text-red-700' },
+  pending: { label: 'Due, not logged yet', icon: Clock, text: 'text-orange-700', chip: 'bg-orange-50 border-orange-200 text-orange-700' },
+  upcoming: { label: 'Upcoming', icon: Clock, text: 'text-slate-500', chip: 'bg-slate-100 border-slate-200 text-slate-600' },
 };
 
 const isTaken = (status) => status === 'taken' || status === 'delayed';
@@ -50,11 +50,11 @@ function dayTone(doses) {
 }
 
 const TONE_CLASSES = {
-  good: 'bg-emerald-500/15 border-emerald-500/40 hover:border-emerald-400',
-  bad: 'bg-red-500/15 border-red-500/40 hover:border-red-400',
-  mixed: 'bg-amber-500/15 border-amber-500/40 hover:border-amber-400',
-  open: 'bg-slate-800/60 border-slate-600 hover:border-slate-400',
-  none: 'bg-slate-900/40 border-slate-800 hover:border-slate-600',
+  good: 'bg-emerald-50 border-emerald-200 hover:border-emerald-400',
+  bad: 'bg-red-50 border-red-200 hover:border-red-400',
+  mixed: 'bg-amber-50 border-amber-200 hover:border-amber-400',
+  open: 'bg-white border-slate-200 hover:border-slate-400',
+  none: 'bg-slate-50 border-slate-100 hover:border-slate-300',
 };
 
 const TONE_LABELS = {
@@ -170,7 +170,7 @@ export default function DoseCalendar() {
   const stockTracked = medicine && Number.isInteger(medicine.stockCount);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
       <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
 
         {/* Header */}
@@ -179,27 +179,27 @@ export default function DoseCalendar() {
             <button
               onClick={() => navigate('/dashboard')}
               aria-label="Back to the dashboard"
-              className="p-3 hover:bg-slate-800/50 rounded-xl transition-all group"
+              className="p-2.5 bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 rounded-xl shadow-sm transition-all group"
             >
               <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform" />
             </button>
             <div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-orange-400 to-rose-400 bg-clip-text text-transparent flex items-center gap-3">
-                <CalendarDays className="w-8 h-8 text-orange-400" />
+              <h1 className="text-3xl font-semibold tracking-tight text-slate-900 flex items-center gap-3">
+                <CalendarDays className="w-8 h-8 text-teal-600" />
                 Dose History
               </h1>
-              <p className="text-slate-400">What was taken, skipped and missed on each day</p>
+              <p className="text-slate-500">What was taken, skipped and missed on each day</p>
             </div>
           </div>
 
           {/* Medicine filter */}
           <div>
-            <label htmlFor="calendarMedicine" className="block text-xs text-slate-400 mb-1">Medicine</label>
+            <label htmlFor="calendarMedicine" className="block text-xs font-medium text-slate-600 mb-1">Medicine</label>
             <select
               id="calendarMedicine"
               value={medId}
               onChange={(e) => changeMedicine(e.target.value)}
-              className="px-4 py-2 bg-slate-800 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-orange-500 min-w-[12rem]"
+              className="px-4 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 min-w-[12rem]"
             >
               <option value="">All medicines</option>
               {(data?.medicines || []).map((med) => (
@@ -210,33 +210,33 @@ export default function DoseCalendar() {
         </header>
 
         {error && (
-          <div role="alert" className="bg-red-500/15 border border-red-500/40 text-red-200 rounded-xl px-4 py-3">
+          <div role="alert" className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-3">
             {error}
           </div>
         )}
 
         {/* Month summary */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-slate-900/50 rounded-2xl p-4 border border-slate-800">
-            <p className="text-slate-400 text-sm">Taken this month</p>
-            <p className="text-2xl font-bold text-emerald-400">{takenPercent === null ? '—' : `${takenPercent}%`}</p>
+          <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p className="text-slate-500 text-sm">Taken this month</p>
+            <p className="text-2xl font-semibold text-emerald-600">{takenPercent === null ? '—' : `${takenPercent}%`}</p>
             <p className="text-xs text-slate-500">{takenCount} of {closedCount} doses so far</p>
           </div>
-          <div className="bg-slate-900/50 rounded-2xl p-4 border border-slate-800">
-            <p className="text-slate-400 text-sm">Missed</p>
-            <p className="text-2xl font-bold text-red-400">{missedCount}</p>
+          <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <p className="text-slate-500 text-sm">Missed</p>
+            <p className="text-2xl font-semibold text-red-600">{missedCount}</p>
             <p className="text-xs text-slate-500">{totals?.skipped ?? 0} skipped</p>
           </div>
           {medicine ? (
             <>
-              <div className="bg-slate-900/50 rounded-2xl p-4 border border-slate-800">
-                <p className="text-slate-400 text-sm flex items-center gap-1"><Flame className="w-4 h-4 text-orange-400" /> Streak</p>
-                <p className="text-2xl font-bold text-orange-400">{medicine.streakDays} {medicine.streakDays === 1 ? 'day' : 'days'}</p>
+              <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                <p className="text-slate-500 text-sm flex items-center gap-1"><Flame className="w-4 h-4 text-amber-500" /> Streak</p>
+                <p className="text-2xl font-semibold text-amber-600">{medicine.streakDays} {medicine.streakDays === 1 ? 'day' : 'days'}</p>
                 <p className="text-xs text-slate-500">Days in a row with every dose taken</p>
               </div>
-              <div className="bg-slate-900/50 rounded-2xl p-4 border border-slate-800">
-                <p className="text-slate-400 text-sm flex items-center gap-1"><Package className="w-4 h-4 text-cyan-400" /> Stock</p>
-                <p className={`text-2xl font-bold ${medicine.lowStock ? 'text-amber-300' : 'text-cyan-400'}`}>
+              <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                <p className="text-slate-500 text-sm flex items-center gap-1"><Package className="w-4 h-4 text-sky-600" /> Stock</p>
+                <p className={`text-2xl font-semibold ${medicine.lowStock ? 'text-amber-600' : 'text-sky-600'}`}>
                   {stockTracked ? `${medicine.stockCount} ${medicine.stockCount === 1 ? 'dose' : 'doses'}` : '—'}
                 </p>
                 <p className="text-xs text-slate-500">
@@ -250,14 +250,14 @@ export default function DoseCalendar() {
             </>
           ) : (
             <>
-              <div className="bg-slate-900/50 rounded-2xl p-4 border border-slate-800">
-                <p className="text-slate-400 text-sm">Still to come</p>
-                <p className="text-2xl font-bold text-slate-200">{(totals?.upcoming ?? 0) + (totals?.pending ?? 0)}</p>
+              <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                <p className="text-slate-500 text-sm">Still to come</p>
+                <p className="text-2xl font-semibold text-slate-900">{(totals?.upcoming ?? 0) + (totals?.pending ?? 0)}</p>
                 <p className="text-xs text-slate-500">Doses left this month</p>
               </div>
-              <div className="bg-slate-900/50 rounded-2xl p-4 border border-slate-800">
-                <p className="text-slate-400 text-sm flex items-center gap-1"><Pill className="w-4 h-4 text-cyan-400" /> Medicines</p>
-                <p className="text-2xl font-bold text-cyan-400">{data?.medicines?.length ?? 0}</p>
+              <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                <p className="text-slate-500 text-sm flex items-center gap-1"><Pill className="w-4 h-4 text-teal-600" /> Medicines</p>
+                <p className="text-2xl font-semibold text-teal-600">{data?.medicines?.length ?? 0}</p>
                 <p className="text-xs text-slate-500">Pick one above for its own record</p>
               </div>
             </>
@@ -267,20 +267,20 @@ export default function DoseCalendar() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
           {/* Month grid */}
-          <section className="lg:col-span-2 bg-slate-900/50 rounded-2xl p-4 sm:p-6 border border-slate-800">
+          <section className="lg:col-span-2 bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <button
                 onClick={() => changeMonth(-1)}
                 aria-label="Previous month"
-                className="p-2 hover:bg-slate-800 rounded-lg transition-all"
+                className="p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 rounded-lg transition-colors"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <div className="flex items-center gap-3">
-                <h2 className="text-xl font-bold">{MONTHS[view.month]} {view.year}</h2>
+                <h2 className="text-xl font-semibold text-slate-900">{MONTHS[view.month]} {view.year}</h2>
                 <button
                   onClick={goToToday}
-                  className="px-3 py-1 text-xs rounded-lg bg-slate-800 border border-slate-600 text-slate-300 hover:bg-slate-700 transition-all"
+                  className="px-3 py-1 text-xs rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors"
                 >
                   Today
                 </button>
@@ -288,7 +288,7 @@ export default function DoseCalendar() {
               <button
                 onClick={() => changeMonth(1)}
                 aria-label="Next month"
-                className="p-2 hover:bg-slate-800 rounded-lg transition-all"
+                className="p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 rounded-lg transition-colors"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -322,13 +322,13 @@ export default function DoseCalendar() {
                       onClick={() => setSelectedDay(cell.key)}
                       aria-pressed={isSelected}
                       aria-label={`${cell.day} ${MONTHS[view.month]}: ${doses.length === 0 ? 'no doses' : `${taken} of ${doses.length} doses taken, ${TONE_LABELS[tone]}`}`}
-                      className={`aspect-square rounded-lg border p-1 sm:p-2 flex flex-col items-start justify-between text-left transition-all ${TONE_CLASSES[tone]} ${isSelected ? 'ring-2 ring-orange-400' : ''}`}
+                      className={`aspect-square rounded-lg border p-1 sm:p-2 flex flex-col items-start justify-between text-left transition-all ${TONE_CLASSES[tone]} ${isSelected ? 'ring-2 ring-teal-500' : ''}`}
                     >
-                      <span className={`text-xs sm:text-sm font-semibold ${isToday ? 'px-1.5 rounded-full bg-orange-500 text-white' : 'text-slate-200'}`}>
+                      <span className={`text-xs sm:text-sm font-semibold ${isToday ? 'px-1.5 rounded-full bg-teal-600 text-white' : 'text-slate-700'}`}>
                         {cell.day}
                       </span>
                       {doses.length > 0 && (
-                        <span className="text-[10px] sm:text-xs text-slate-300">{taken}/{doses.length}</span>
+                        <span className="text-[10px] sm:text-xs text-slate-500">{taken}/{doses.length}</span>
                       )}
                     </button>
                   );
@@ -337,19 +337,19 @@ export default function DoseCalendar() {
             )}
 
             {/* Legend */}
-            <div className="flex flex-wrap gap-x-4 gap-y-2 mt-4 text-xs text-slate-400">
-              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-emerald-500/40 border border-emerald-500/60" /> All taken</span>
-              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-amber-500/40 border border-amber-500/60" /> Some not taken</span>
-              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-red-500/40 border border-red-500/60" /> None taken</span>
-              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-slate-700 border border-slate-500" /> Still open</span>
+            <div className="flex flex-wrap gap-x-4 gap-y-2 mt-4 text-xs text-slate-500">
+              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-emerald-100 border border-emerald-300" /> All taken</span>
+              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-amber-100 border border-amber-300" /> Some not taken</span>
+              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-red-100 border border-red-300" /> None taken</span>
+              <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-white border border-slate-300" /> Still open</span>
               <span>The number in a day is doses taken / doses scheduled.</span>
             </div>
           </section>
 
           {/* The selected day */}
-          <section className="bg-slate-900/50 rounded-2xl p-4 sm:p-6 border border-slate-800" aria-live="polite">
-            <h2 className="text-lg font-bold mb-1">{selectedLabel || 'Pick a day'}</h2>
-            <p className="text-slate-400 text-sm mb-4">
+          <section className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm" aria-live="polite">
+            <h2 className="text-lg font-semibold text-slate-900 mb-1">{selectedLabel || 'Pick a day'}</h2>
+            <p className="text-slate-500 text-sm mb-4">
               {selectedDoses.length === 0
                 ? 'No doses were scheduled on this day.'
                 : `${selectedDoses.length} ${selectedDoses.length === 1 ? 'dose' : 'doses'}`}
@@ -362,11 +362,11 @@ export default function DoseCalendar() {
                 return (
                   <li
                     key={`${dose.medId}-${dose.time}-${index}`}
-                    className="flex items-center justify-between gap-3 bg-slate-800/50 rounded-xl px-3 py-2 border border-slate-700"
+                    className="flex items-center justify-between gap-3 bg-slate-50 rounded-xl px-3 py-2 border border-slate-200"
                   >
                     <div className="min-w-0">
-                      <p className="font-medium truncate">{dose.pillName}</p>
-                      <p className="text-xs text-slate-400">
+                      <p className="font-medium text-slate-900 truncate">{dose.pillName}</p>
+                      <p className="text-xs text-slate-500">
                         {dose.time}{dose.dosageAmount ? ` • ${dose.dosageAmount}` : ''}
                       </p>
                     </div>

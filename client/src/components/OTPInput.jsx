@@ -55,7 +55,7 @@ const OTPInput = ({ length = 6, onComplete }) => {
                     key={index}
                     type="text"
                     maxLength="1"
-                    className="w-12 h-12 text-center text-xl font-bold bg-gray-700 text-white border-2 border-gray-600 rounded-lg focus:border-blue-500 focus:outline-none transition-all"
+                    className="w-12 h-12 text-center text-xl font-semibold bg-white text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-colors"
                     value={data}
                     onChange={e => handleChange(e.target, index)}
                     onKeyDown={e => handleKeyDown(e, index)}

@@ -275,11 +275,11 @@ export default function Dashboard() {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'taken': return 'from-emerald-500 to-green-500';
-      case 'missed': return 'from-red-500 to-rose-500';
-      case 'delayed': return 'from-amber-500 to-orange-500';
-      case 'skipped': return 'from-sky-500 to-blue-500';
-      default: return 'from-slate-600 to-slate-700';
+      case 'taken': return 'bg-emerald-50 text-emerald-600';
+      case 'missed': return 'bg-red-50 text-red-600';
+      case 'delayed': return 'bg-amber-50 text-amber-600';
+      case 'skipped': return 'bg-sky-50 text-sky-600';
+      default: return 'bg-slate-100 text-slate-600';
     }
   };
 
@@ -295,11 +295,11 @@ export default function Dashboard() {
 
   const getStatusBorder = (status) => {
     switch (status) {
-      case 'taken': return 'border-emerald-500/30';
-      case 'missed': return 'border-red-500/30';
-      case 'delayed': return 'border-amber-500/30';
-      case 'skipped': return 'border-sky-500/30';
-      default: return 'border-slate-500/30';
+      case 'taken': return 'border-emerald-200';
+      case 'missed': return 'border-red-200';
+      case 'delayed': return 'border-amber-200';
+      case 'skipped': return 'border-sky-200';
+      default: return 'border-slate-200';
     }
   };
 
@@ -332,10 +332,10 @@ export default function Dashboard() {
     });
 
   const aiAgents = [
-    { icon: Brain, title: 'Medical Knowledge', color: 'from-purple-500 to-violet-500', desc: 'Ask about diseases & symptoms' },
-    { icon: Heart, title: 'Personal Health', color: 'from-rose-500 to-pink-500', desc: 'Track your health journey' },
-    { icon: Pill, title: 'Medication Specialist', color: 'from-cyan-500 to-blue-500', desc: 'Drug info & interactions' },
-    { icon: Activity, title: 'Emergency Triage', color: 'from-orange-500 to-red-500', desc: 'Urgent symptom assessment' }
+    { icon: Brain, title: 'Medical Knowledge', color: 'bg-violet-50 text-violet-600', desc: 'Ask about diseases & symptoms' },
+    { icon: Heart, title: 'Personal Health', color: 'bg-rose-50 text-rose-600', desc: 'Track your health journey' },
+    { icon: Pill, title: 'Medication Specialist', color: 'bg-sky-50 text-sky-600', desc: 'Drug info & interactions' },
+    { icon: Activity, title: 'Emergency Triage', color: 'bg-amber-50 text-amber-600', desc: 'Urgent symptom assessment' }
   ];
 
   const handleLogout = () => {
@@ -390,57 +390,57 @@ export default function Dashboard() {
   // Removed old calendar status logic - now using CalendarSyncContext
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white">
+    <div className="min-h-screen bg-slate-50 text-slate-900">
 
       {/* Sidebar */}
-      <aside className={`fixed top-0 left-0 h-full w-64 bg-slate-900/50 backdrop-blur-xl border-r border-slate-800 z-50 transform transition-transform ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
+      <aside className={`fixed top-0 left-0 h-full w-64 bg-white border-r border-slate-200 z-50 transform transition-transform ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0`}>
         <div className="p-6 space-y-8">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-linear-to-br from-orange-500 to-rose-500 rounded-xl flex items-center justify-center shadow-lg">
+            <div className="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm">
               <Pill className="w-6 h-6" />
             </div>
-            <span className="text-xl font-bold bg-linear-to-r from-orange-400 to-rose-400 bg-clip-text text-transparent">
+            <span className="text-lg font-semibold text-slate-900">
               MedRemind
             </span>
           </div>
 
           <nav className="space-y-2">
-            <button className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl bg-gradient-to-r from-orange-500/20 to-rose-500/20 border border-orange-500/30 text-orange-400">
+            <button className="w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl bg-teal-50 text-teal-700 font-medium">
               <Calendar className="w-5 h-5" />
               <span>Dashboard</span>
             </button>
-            <button onClick={() => window.location.href = '/medications'} className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all">
+            <button onClick={() => window.location.href = '/medications'} className="w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
               <Pill className="w-5 h-5" />
               <span>Medications</span>
             </button>
-            <button onClick={() => window.location.href = '/dose-calendar'} className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all">
+            <button onClick={() => window.location.href = '/dose-calendar'} className="w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
               <Clock className="w-5 h-5" />
               <span>Dose History</span>
             </button>
-            <button onClick={() => window.location.href = '/analytics'} className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all">
+            <button onClick={() => window.location.href = '/analytics'} className="w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
               <TrendingUp className="w-5 h-5" />
               <span>Analytics</span>
             </button>
-            <button onClick={() => window.location.href = '/agents'} className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all">
+            <button onClick={() => window.location.href = '/agents'} className="w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
               <MessageSquare className="w-5 h-5" />
               <span>AI Assistant</span>
             </button>
-            <button onClick={() => window.location.href = '/health'} className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all">
+            <button onClick={() => window.location.href = '/health'} className="w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
               <Settings className="w-5 h-5" />
               <span>Health Profile</span>
             </button>
-            <button onClick={() => window.location.href = '/settings'} className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all">
+            <button onClick={() => window.location.href = '/settings'} className="w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors">
               <Languages className="w-5 h-5" />
               <span>Settings and Caregiver</span>
             </button>
 
             {/* Calendar Sync Section */}
-            <div className="pt-4 border-t border-slate-700">
-              <p className="text-slate-500 text-xs font-medium mb-2 px-4">CALENDAR SYNC</p>
+            <div className="pt-4 border-t border-slate-200">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2 px-4">CALENDAR SYNC</p>
 
               {syncStatus.isLinked ? (
                 <div className="space-y-2">
-                  <div className="px-4 py-2 text-emerald-400 text-sm flex items-center space-x-2">
+                  <div className="px-4 py-2 text-emerald-700 text-sm flex items-center space-x-2">
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Google Calendar Connected</span>
                   </div>
@@ -448,7 +448,7 @@ export default function Dashboard() {
                   <button
                     onClick={handleSyncCalendar}
                     disabled={syncStatus.isSyncing}
-                    className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl bg-gradient-to-r from-emerald-500/20 to-green-500/20 border border-emerald-500/30 text-emerald-400 hover:from-emerald-500/30 hover:to-green-500/30 transition-all disabled:opacity-50"
+                    className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition-colors disabled:opacity-50"
                   >
                     <RefreshCw className={`w-5 h-5 ${syncStatus.isSyncing ? 'animate-spin' : ''}`} />
                     <span>{syncStatus.isSyncing ? 'Syncing...' : 'Sync Medications'}</span>
@@ -463,7 +463,7 @@ export default function Dashboard() {
               ) : (
                 <button
                   onClick={handleConnectCalendar}
-                  className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800/50 text-slate-400 hover:text-white transition-all"
+                  className="w-full flex items-center space-x-3 px-4 py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
                 >
                   <Calendar className="w-5 h-5" />
                   <span>Connect Google Calendar</span>
@@ -473,7 +473,7 @@ export default function Dashboard() {
           </nav>
 
           <div className="absolute bottom-6 left-6 right-6">
-            <button onClick={handleLogout} className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-all">
+            <button onClick={handleLogout} className="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-red-50 hover:text-red-600 transition-colors">
               <LogOut className="w-5 h-5" />
               <span>Logout</span>
             </button>
@@ -487,70 +487,70 @@ export default function Dashboard() {
         {/* Header */}
         <header className="flex justify-between items-center">
           <div className="flex items-center space-x-4">
-            <button onClick={() => setSidebarOpen(!sidebarOpen)} className="lg:hidden p-2 hover:bg-slate-800/50 rounded-lg">
+            <button onClick={() => setSidebarOpen(!sidebarOpen)} className="lg:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg">
               <Menu className="w-6 h-6" />
             </button>
             <div>
-              <h1 className="text-3xl font-bold">Welcome Back!</h1>
-              <p className="text-slate-400">Here's your health overview for today</p>
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">Welcome Back!</h1>
+              <p className="text-slate-500">Here's your health overview for today</p>
             </div>
           </div>
           <button
             onClick={() => window.location.href = '/notifications'}
             aria-label={hasNewNotifications ? 'Notifications (new)' : 'Notifications'}
-            className="relative p-3 hover:bg-slate-800/50 rounded-xl transition-all"
+            className="relative p-3 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 rounded-xl shadow-sm transition-colors"
           >
             <Bell className="w-6 h-6" />
             {/* The dot shows only when something arrived since the notifications page was last opened */}
             {hasNewNotifications && (
-              <span className="absolute top-2 right-2 w-2 h-2 bg-orange-500 rounded-full animate-pulse" />
+              <span className="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white animate-pulse" />
             )}
           </button>
         </header>
 
         {/* Hero Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 border border-slate-800 hover:border-orange-500/50 transition-all">
+          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-orange-500/20 to-rose-500/20 rounded-xl flex items-center justify-center">
-                <Flame className="w-6 h-6 text-orange-400" />
+              <div className="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center">
+                <Flame className="w-6 h-6 text-amber-600" />
               </div>
-              <span className="text-3xl font-bold text-orange-400">{streak}</span>
+              <span className="text-3xl font-semibold text-slate-900">{streak}</span>
             </div>
-            <h3 className="text-slate-400 text-sm">Day Streak</h3>
+            <h3 className="text-sm font-medium text-slate-600">Day Streak</h3>
             <p className="text-xs text-slate-500 mt-1">Keep it going! 🔥</p>
           </div>
 
-          <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 border border-slate-800 hover:border-emerald-500/50 transition-all">
+          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-emerald-500/20 to-green-500/20 rounded-xl flex items-center justify-center">
-                <CheckCircle className="w-6 h-6 text-emerald-400" />
+              <div className="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center">
+                <CheckCircle className="w-6 h-6 text-emerald-600" />
               </div>
-              <span className="text-3xl font-bold text-emerald-400">{adherenceRate}%</span>
+              <span className="text-3xl font-semibold text-slate-900">{adherenceRate}%</span>
             </div>
-            <h3 className="text-slate-400 text-sm">Today's Adherence</h3>
+            <h3 className="text-sm font-medium text-slate-600">Today's Adherence</h3>
             <p className="text-xs text-slate-500 mt-1">{stats.taken} of {stats.total} taken</p>
           </div>
 
-          <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 border border-slate-800 hover:border-cyan-500/50 transition-all">
+          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-cyan-500/20 to-blue-500/20 rounded-xl flex items-center justify-center">
-                <Pill className="w-6 h-6 text-cyan-400" />
+              <div className="w-12 h-12 bg-sky-50 rounded-xl flex items-center justify-center">
+                <Pill className="w-6 h-6 text-sky-600" />
               </div>
-              <span className="text-3xl font-bold text-cyan-400">{stats.total}</span>
+              <span className="text-3xl font-semibold text-slate-900">{stats.total}</span>
             </div>
-            <h3 className="text-slate-400 text-sm">Total Doses Today</h3>
+            <h3 className="text-sm font-medium text-slate-600">Total Doses Today</h3>
             <p className="text-xs text-slate-500 mt-1">{stats.pending} pending</p>
           </div>
 
-          <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 border border-slate-800 hover:border-purple-500/50 transition-all">
+          <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
             <div className="flex items-center justify-between mb-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-purple-500/20 to-violet-500/20 rounded-xl flex items-center justify-center">
-                <TrendingUp className="w-6 h-6 text-purple-400" />
+              <div className="w-12 h-12 bg-violet-50 rounded-xl flex items-center justify-center">
+                <TrendingUp className="w-6 h-6 text-violet-600" />
               </div>
-              <span className="text-3xl font-bold text-purple-400">{monthAdherence === null ? '—' : `${monthAdherence}%`}</span>
+              <span className="text-3xl font-semibold text-slate-900">{monthAdherence === null ? '—' : `${monthAdherence}%`}</span>
             </div>
-            <h3 className="text-slate-400 text-sm">Last 30 Days</h3>
+            <h3 className="text-sm font-medium text-slate-600">Last 30 Days</h3>
             <p className="text-xs text-slate-500 mt-1">{monthAdherence === null ? 'No doses logged yet' : 'Doses taken, of those logged'}</p>
           </div>
         </div>
@@ -569,40 +569,40 @@ export default function Dashboard() {
           <div className="col-span-1 lg:col-span-2 space-y-6 w-full">
 
             {/* Filter Tabs */}
-            <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-2 border border-slate-800 flex space-x-2 overflow-x-auto">
+            <div className="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-sm flex space-x-1 overflow-x-auto">
               <button
                 onClick={() => setActiveFilter('all')}
-                className={`px-3 sm:px-6 py-2 sm:py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeFilter === 'all' ? 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}
+                className={`px-3 sm:px-6 py-2 sm:py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeFilter === 'all' ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
               >
                 All ({stats.total})
               </button>
               <button
                 onClick={() => setActiveFilter('taken')}
-                className={`px-3 sm:px-6 py-2 sm:py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeFilter === 'taken' ? 'bg-gradient-to-r from-emerald-500 to-green-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}
+                className={`px-3 sm:px-6 py-2 sm:py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeFilter === 'taken' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
               >
                 Taken ({stats.taken})
               </button>
               <button
                 onClick={() => setActiveFilter('pending')}
-                className={`px-3 sm:px-6 py-2 sm:py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeFilter === 'pending' ? 'bg-gradient-to-r from-slate-600 to-slate-700 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}
+                className={`px-3 sm:px-6 py-2 sm:py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeFilter === 'pending' ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
               >
                 Pending ({stats.pending})
               </button>
               <button
                 onClick={() => setActiveFilter('delayed')}
-                className={`px-3 sm:px-6 py-2 sm:py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeFilter === 'delayed' ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}
+                className={`px-3 sm:px-6 py-2 sm:py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeFilter === 'delayed' ? 'bg-amber-500 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
               >
                 Delayed ({stats.delayed})
               </button>
               <button
                 onClick={() => setActiveFilter('skipped')}
-                className={`px-3 sm:px-6 py-2 sm:py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeFilter === 'skipped' ? 'bg-gradient-to-r from-sky-500 to-blue-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}
+                className={`px-3 sm:px-6 py-2 sm:py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeFilter === 'skipped' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
               >
                 Skipped ({stats.skipped})
               </button>
               <button
                 onClick={() => setActiveFilter('missed')}
-                className={`px-3 sm:px-6 py-2 sm:py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeFilter === 'missed' ? 'bg-gradient-to-r from-red-500 to-rose-500 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}
+                className={`px-3 sm:px-6 py-2 sm:py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${activeFilter === 'missed' ? 'bg-red-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
               >
                 Missed ({stats.missed})
               </button>
@@ -615,9 +615,9 @@ export default function Dashboard() {
                   <Loader size="lg" color="orange" />
                 </div>
               ) : filteredMeds.length === 0 ? (
-                  <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 sm:p-12 border border-slate-800 text-center">
-                  <Sparkles className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-                  <p className="text-slate-400">No medications to show</p>
+                  <div className="bg-white rounded-2xl p-6 sm:p-12 border border-slate-200 shadow-sm text-center">
+                  <Sparkles className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+                  <p className="text-slate-500">No medications to show</p>
                 </div>
               ) : (
                 (Array.isArray(filteredMeds) ? filteredMeds : []).map((med, idx) => {
@@ -637,15 +637,15 @@ export default function Dashboard() {
                       : `in ${med.stockDaysLeft} days`;
 
                   return (
-                    <div key={med._id || idx} className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-2 border border-slate-800 flex flex-wrap gap-2 overflow-x-hidden">
+                    <div key={med._id || idx} className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-wrap gap-2 overflow-x-hidden">
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex items-center space-x-4">
-                          <div className={`w-14 h-14 bg-gradient-to-br ${getStatusColor(med.dosageTimes[0]?.status)} rounded-xl flex items-center justify-center shadow-lg`}>
+                          <div className={`w-14 h-14 ${getStatusColor(med.dosageTimes[0]?.status)} rounded-xl flex items-center justify-center`}>
                             {getStatusIcon(med.dosageTimes[0]?.status)}
                           </div>
                           <div>
-                            <h3 className="text-xl font-bold">{med.pillName}</h3>
-                            <p className="text-slate-400 text-sm">{med.dosageAmount} • {med.frequency}</p>
+                            <h3 className="text-lg font-semibold text-slate-900">{med.pillName}</h3>
+                            <p className="text-slate-500 text-sm">{med.dosageAmount} • {med.frequency}</p>
                           </div>
                         </div>
                         <div className="flex flex-wrap items-center justify-end gap-2">
@@ -653,7 +653,7 @@ export default function Dashboard() {
                             type="button"
                             onClick={() => { window.location.href = `/dose-calendar?med=${encodeURIComponent(med._id)}`; }}
                             aria-label={`Dose history of ${med.pillName}`}
-                            className="px-3 py-2 rounded-lg text-sm bg-slate-800 border border-slate-600 text-slate-300 hover:bg-slate-700 transition-all"
+                            className="px-3 py-2 rounded-lg text-sm bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors"
                           >
                             History
                           </button>
@@ -661,7 +661,7 @@ export default function Dashboard() {
                             type="button"
                             onClick={() => { window.location.href = `/addMedication?edit=${encodeURIComponent(med._id)}`; }}
                             aria-label={`Edit ${med.pillName}`}
-                            className="px-3 py-2 rounded-lg text-sm bg-slate-800 border border-slate-600 text-slate-300 hover:bg-slate-700 transition-all"
+                            className="px-3 py-2 rounded-lg text-sm bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors"
                           >
                             Edit
                           </button>
@@ -669,7 +669,7 @@ export default function Dashboard() {
                             onClick={() => handleStatusToggle(med._id)}
                             isLoading={processingMeds[med._id]}
                             variant="primary"
-                            className="px-4 py-2 text-sm shadow-lg"
+                            className="px-4 py-2 text-sm shadow-sm"
                           >
                             {med.dosageTimes.length > 1 ? 'Mark All Taken' : 'Mark Taken'}
                           </Button>
@@ -680,11 +680,11 @@ export default function Dashboard() {
                         displayInstructions && (
                           <div className="mb-4">
                             <div className="flex items-start justify-between gap-2">
-                              <p className="text-slate-400 text-sm flex-1">{displayInstructions}</p>
+                              <p className="text-slate-600 text-sm flex-1">{displayInstructions}</p>
                               {isTranslated && (
                                 <button
                                   onClick={() => setShowOriginal(prev => ({ ...prev, [med._id]: !prev[med._id] }))}
-                                  className="flex items-center gap-1 px-2 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-400 text-xs transition-all"
+                                  className="flex items-center gap-1 px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs transition-colors"
                                   title={showOriginal[med._id] ? "Show translated version" : "Show original English"}
                                 >
                                   <Languages className="w-3 h-3" />
@@ -693,7 +693,7 @@ export default function Dashboard() {
                               )}
                             </div>
                             {isTranslated && !showOriginal[med._id] && (
-                              <p className="text-cyan-400/60 text-xs mt-1 flex items-center gap-1">
+                              <p className="text-sky-600/80 text-xs mt-1 flex items-center gap-1">
                                 <Languages className="w-3 h-3" />
                                 Translated from English
                               </p>
@@ -706,9 +706,9 @@ export default function Dashboard() {
                         {med.dosageTimes.map((dt, i) => {
                           const doseBusy = processingMeds[`${med._id}:${i}`] || processingMeds[med._id];
                           return (
-                            <div key={i} className={`px-3 py-1 rounded-lg bg-gradient-to-r ${getStatusColor(dt.status)}/20 border ${getStatusBorder(dt.status)} flex flex-wrap items-center gap-2`}>
+                            <div key={i} className={`px-3 py-1 rounded-lg ${getStatusColor(dt.status)} border ${getStatusBorder(dt.status)} flex flex-wrap items-center gap-2`}>
                               <Clock className="w-4 h-4" />
-                              <span className="text-sm">{dt.time}</span>
+                              <span className="text-sm font-medium text-slate-700">{dt.time}</span>
                               <span className="text-xs opacity-75 capitalize">({dt.status})</span>
                               {/* Log this dose: when it was taken, or that it was skipped */}
                               <button
@@ -716,7 +716,7 @@ export default function Dashboard() {
                                 onClick={() => handleDoseStatus(med._id, i, 'taken')}
                                 disabled={doseBusy || dt.status === 'taken'}
                                 aria-label={`Mark the ${dt.time} dose of ${med.pillName} as taken`}
-                                className="px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                               >
                                 Taken
                               </button>
@@ -725,7 +725,7 @@ export default function Dashboard() {
                                 onClick={() => handleDoseStatus(med._id, i, 'skipped')}
                                 disabled={doseBusy || dt.status === 'skipped'}
                                 aria-label={`Mark the ${dt.time} dose of ${med.pillName} as skipped`}
-                                className="px-2 py-0.5 rounded-md text-xs font-medium bg-sky-500/20 border border-sky-500/40 text-sky-300 hover:bg-sky-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="px-2 py-0.5 rounded-md text-xs font-medium bg-sky-50 border border-sky-200 text-sky-700 hover:bg-sky-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                               >
                                 Skip
                               </button>
@@ -739,18 +739,18 @@ export default function Dashboard() {
                                     if (minutes) handleSnooze(med._id, i, dt.time, minutes);
                                   }}
                                   aria-label={`Snooze the ${dt.time} reminder for ${med.pillName}`}
-                                  className="px-1 py-0.5 rounded-md text-xs font-medium bg-violet-500/20 border border-violet-500/40 text-violet-200 hover:bg-violet-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                                  className="px-1 py-0.5 rounded-md text-xs font-medium bg-violet-50 border border-violet-200 text-violet-700 hover:bg-violet-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                                 >
-                                  <option value="" className="text-black">Snooze</option>
+                                  <option value="" className="text-slate-900">Snooze</option>
                                   {[5, 10, 15, 30, 60].map(minutes => (
-                                    <option key={minutes} value={minutes} className="text-black">
+                                    <option key={minutes} value={minutes} className="text-slate-900">
                                       {minutes === 60 ? '1 hour' : `${minutes} min`}
                                     </option>
                                   ))}
                                 </select>
                               )}
                               {dt.status === 'pending' && dt.snoozedUntil && new Date(dt.snoozedUntil) > new Date() && (
-                                <span className="text-xs text-violet-200">
+                                <span className="text-xs text-violet-600">
                                   Snoozed until {new Date(dt.snoozedUntil).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                                 </span>
                               )}
@@ -762,7 +762,7 @@ export default function Dashboard() {
                       {/* Doses left, a refill warning when low, and a way to update the count */}
                       <div className="flex flex-wrap items-center gap-2 w-full text-sm">
                         {stockTracked ? (
-                          <span className={med.lowStock || med.stockCount === 0 ? 'text-amber-300 font-medium' : 'text-slate-400'}>
+                          <span className={med.lowStock || med.stockCount === 0 ? 'text-amber-700 font-medium' : 'text-slate-500'}>
                             {med.stockCount === 0
                               ? 'Out of stock. Refill now.'
                               : med.lowStock
@@ -777,7 +777,7 @@ export default function Dashboard() {
                           <button
                             type="button"
                             onClick={() => setStockEdits(prev => ({ ...prev, [med._id]: stockTracked ? String(med.stockCount) : '' }))}
-                            className="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-800 border border-slate-600 text-slate-300 hover:bg-slate-700 transition-all"
+                            className="px-2 py-0.5 rounded-md text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors"
                           >
                             {stockTracked ? 'Update stock' : 'Add stock count'}
                           </button>
@@ -792,20 +792,20 @@ export default function Dashboard() {
                               onChange={(e) => setStockEdits(prev => ({ ...prev, [med._id]: e.target.value }))}
                               aria-label={`Doses of ${med.pillName} in stock`}
                               placeholder="Doses"
-                              className="w-24 px-2 py-1 rounded-md bg-slate-800 border border-slate-600 text-white text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+                              className="w-24 px-2 py-1 rounded-md bg-white border border-slate-300 text-slate-900 text-sm focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
                             />
                             <button
                               type="button"
                               onClick={() => handleSaveStock(med._id)}
                               disabled={processingMeds[`${med._id}:stock`]}
-                              className="px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                               Save
                             </button>
                             <button
                               type="button"
                               onClick={() => closeStockEdit(med._id)}
-                              className="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-800 border border-slate-600 text-slate-300 hover:bg-slate-700 transition-all"
+                              className="px-2 py-0.5 rounded-md text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition-colors"
                             >
                               Cancel
                             </button>
@@ -819,9 +819,9 @@ export default function Dashboard() {
             </div>
 
             {/* Add New Medication */}
-            <button onClick={() => window.location.href = '/addMedication'} className="w-full bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 border-2 border-dashed border-slate-700 hover:border-orange-500/50 transition-all flex items-center justify-center space-x-3 group">
-              <Plus className="w-6 h-6 text-slate-400 group-hover:text-orange-400 transition-colors" />
-              <span className="text-slate-400 group-hover:text-white transition-colors">Add New Medication</span>
+            <button onClick={() => window.location.href = '/addMedication'} className="w-full bg-white rounded-2xl p-6 border-2 border-dashed border-slate-300 hover:border-teal-500 hover:bg-teal-50/40 transition-colors flex items-center justify-center space-x-3 group">
+              <Plus className="w-6 h-6 text-slate-400 group-hover:text-teal-600 transition-colors" />
+              <span className="font-medium text-slate-600 group-hover:text-teal-700 transition-colors">Add New Medication</span>
             </button>
           </div>
 
@@ -829,14 +829,14 @@ export default function Dashboard() {
           <div className="space-y-6 w-full">
 
             {/* AI Assistant */}
-            <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 border border-slate-800">
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
               <div className="flex items-center space-x-3 mb-6">
-                <div className="w-10 h-10 bg-gradient-to-br from-purple-500/20 to-violet-500/20 rounded-xl flex items-center justify-center">
-                  <Brain className="w-6 h-6 text-purple-400" />
+                <div className="w-10 h-10 bg-teal-50 rounded-xl flex items-center justify-center">
+                  <Brain className="w-6 h-6 text-teal-600" />
                 </div>
                 <div>
-                  <h3 className="font-bold">AI Health Assistant</h3>
-                  <p className="text-xs text-slate-400">24/7 support</p>
+                  <h3 className="font-semibold text-slate-900">AI Health Assistant</h3>
+                  <p className="text-xs text-slate-500">24/7 support</p>
                 </div>
               </div>
 
@@ -845,63 +845,63 @@ export default function Dashboard() {
                   <button
                     key={idx}
                     onClick={() => window.location.href = '/agents'}
-                    className="bg-slate-800/50 hover:bg-slate-800 rounded-xl p-4 border border-slate-700 hover:border-orange-500/50 transition-all group text-left"
+                    className="bg-slate-50 hover:bg-white rounded-xl p-4 border border-slate-200 hover:border-teal-300 hover:shadow-sm transition-all group text-left"
                   >
-                    <div className={`w-10 h-10 bg-gradient-to-br ${agent.color}/20 rounded-lg flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}>
-                      <agent.icon className="w-5 h-5" style={{ color: agent.color.includes('purple') ? '#a78bfa' : agent.color.includes('rose') ? '#fb7185' : agent.color.includes('cyan') ? '#22d3ee' : '#fb923c' }} />
+                    <div className={`w-10 h-10 ${agent.color} rounded-lg flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}>
+                      <agent.icon className="w-5 h-5" />
                     </div>
-                    <h4 className="text-sm font-medium mb-1">{agent.title}</h4>
+                    <h4 className="text-sm font-medium text-slate-900 mb-1">{agent.title}</h4>
                     <p className="text-xs text-slate-500">{agent.desc}</p>
                   </button>
                 ))}
               </div>
 
-              <button onClick={() => window.location.href = '/agents'} className="w-full mt-4 bg-gradient-to-r from-purple-500 to-violet-500 hover:from-purple-600 hover:to-violet-600 text-white font-medium py-3 rounded-xl transition-all shadow-lg flex items-center justify-center space-x-2 group">
+              <button onClick={() => window.location.href = '/agents'} className="w-full mt-4 bg-teal-600 hover:bg-teal-700 text-white font-medium py-3 rounded-xl transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 flex items-center justify-center space-x-2 group">
                 <span>Start Conversation</span>
                 <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </button>
             </div>
 
             {/* Quick Actions */}
-            <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 border border-slate-800">
-              <h3 className="font-bold mb-4">Quick Actions</h3>
+            <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+              <h3 className="font-semibold text-slate-900 mb-4">Quick Actions</h3>
               <div className="space-y-3">
-                <button onClick={() => window.location.href = '/reports'} className="w-full flex items-center justify-between px-4 py-3 bg-slate-800/50 hover:bg-slate-800 rounded-xl transition-all group">
+                <button onClick={() => window.location.href = '/reports'} className="w-full flex items-center justify-between px-4 py-3 bg-slate-50 border border-slate-200 hover:bg-white hover:border-teal-300 rounded-xl transition-colors group">
                   <div className="flex items-center space-x-3">
-                    <FileText className="w-5 h-5 text-cyan-400" />
-                    <span className="text-sm">Generate Report</span>
+                    <FileText className="w-5 h-5 text-sky-600" />
+                    <span className="text-sm font-medium text-slate-700">Generate Report</span>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-slate-600 group-hover:text-white transition-colors" />
+                  <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-teal-600 transition-colors" />
                 </button>
-                <button onClick={() => window.location.href = '/reportChat'} className="w-full flex items-center justify-between px-4 py-3 bg-slate-800/50 hover:bg-slate-800 rounded-xl transition-all group">
+                <button onClick={() => window.location.href = '/reportChat'} className="w-full flex items-center justify-between px-4 py-3 bg-slate-50 border border-slate-200 hover:bg-white hover:border-teal-300 rounded-xl transition-colors group">
                   <div className="flex items-center space-x-3">
-                    <FileText className="w-5 h-5 text-pink-400" />
-                    <span className="text-sm">Chat With Report</span>
+                    <FileText className="w-5 h-5 text-rose-600" />
+                    <span className="text-sm font-medium text-slate-700">Chat With Report</span>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-slate-600 group-hover:text-white transition-colors" />
+                  <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-teal-600 transition-colors" />
                 </button>
-                <button onClick={() => window.location.href = '/report-analysis'} className="w-full flex items-center justify-between px-4 py-3 bg-slate-800/50 hover:bg-slate-800 rounded-xl transition-all group">
+                <button onClick={() => window.location.href = '/report-analysis'} className="w-full flex items-center justify-between px-4 py-3 bg-slate-50 border border-slate-200 hover:bg-white hover:border-teal-300 rounded-xl transition-colors group">
                   <div className="flex items-center space-x-3">
-                    <FileText className="w-5 h-5 text-green-400" />
-                    <span className="text-sm">Analyse Health Report</span>
+                    <FileText className="w-5 h-5 text-emerald-600" />
+                    <span className="text-sm font-medium text-slate-700">Analyse Health Report</span>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-slate-600 group-hover:text-white transition-colors" />
+                  <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-teal-600 transition-colors" />
                 </button>
-                <button onClick={() => window.location.href = '/calendar-sync'} className="w-full flex items-center justify-between px-4 py-3 bg-slate-800/50 hover:bg-slate-800 rounded-xl transition-all group">
+                <button onClick={() => window.location.href = '/calendar-sync'} className="w-full flex items-center justify-between px-4 py-3 bg-slate-50 border border-slate-200 hover:bg-white hover:border-teal-300 rounded-xl transition-colors group">
                   <div className="flex items-center space-x-3">
-                    <Calendar className="w-5 h-5 text-orange-400" />
-                    <span className="text-sm">Sync Calendar</span>
+                    <Calendar className="w-5 h-5 text-amber-600" />
+                    <span className="text-sm font-medium text-slate-700">Sync Calendar</span>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-slate-600 group-hover:text-white transition-colors" />
+                  <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-teal-600 transition-colors" />
                 </button>
               </div>
             </div>
 
             {/* Motivation Card */}
-            <div className="bg-gradient-to-br from-orange-500/20 to-rose-500/20 backdrop-blur-xl rounded-2xl p-6 border border-orange-500/30">
-              <Sparkles className="w-8 h-8 text-orange-400 mb-3" />
-              <h3 className="font-bold text-lg mb-2">Keep Going!</h3>
-              <p className="text-sm text-slate-300">You're on a {streak}-day streak. Stay consistent and reach your health goals! 🎯</p>
+            <div className="bg-teal-50 rounded-2xl p-6 border border-teal-200">
+              <Sparkles className="w-8 h-8 text-teal-600 mb-3" />
+              <h3 className="font-semibold text-lg text-teal-900 mb-2">Keep Going!</h3>
+              <p className="text-sm text-teal-800">You're on a {streak}-day streak. Stay consistent and reach your health goals! 🎯</p>
             </div>
           </div>
         </div>
@@ -909,11 +909,11 @@ export default function Dashboard() {
 
       {
         syncToast && (
-          <div className={`fixed bottom-6 right-6 max-w-sm rounded-2xl p-4 backdrop-blur-xl border shadow-2xl animate-slideIn z-40 ${syncToast.type === 'success'
-            ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-100'
+          <div className={`fixed bottom-6 right-6 max-w-sm rounded-2xl p-4 bg-white border border-l-4 shadow-lg animate-slideIn z-40 ${syncToast.type === 'success'
+            ? 'border-slate-200 border-l-emerald-500 text-slate-800'
             : syncToast.type === 'error'
-              ? 'bg-red-500/20 border-red-500/50 text-red-100'
-              : 'bg-blue-500/20 border-blue-500/50 text-blue-100'
+              ? 'border-slate-200 border-l-red-500 text-slate-800'
+              : 'border-slate-200 border-l-sky-500 text-slate-800'
             }`}>
             <div className="flex items-start space-x-3">
               <div className="flex-shrink-0 mt-0.5">
@@ -921,16 +921,16 @@ export default function Dashboard() {
                   <Loader size="sm" color="blue" />
                 )}
                 {syncToast.type === 'success' && (
-                  <CheckCircle className="w-5 h-5 text-emerald-400" />
+                  <CheckCircle className="w-5 h-5 text-emerald-600" />
                 )}
                 {syncToast.type === 'error' && (
-                  <AlertCircle className="w-5 h-5 text-red-400" />
+                  <AlertCircle className="w-5 h-5 text-red-600" />
                 )}
               </div>
               <div className="flex-1">
                 <p className="font-medium">{syncToast.message}</p>
                 {syncToast.details && (
-                  <p className="text-sm opacity-75 mt-1">{syncToast.details}</p>
+                  <p className="text-sm text-slate-500 mt-1">{syncToast.details}</p>
                 )}
               </div>
               {syncToast.type !== 'loading' && (

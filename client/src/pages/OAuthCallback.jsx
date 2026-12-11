@@ -19,7 +19,7 @@ const OAuthCallback = () => {
     navigate("/dashboard");
   }, [searchParams, navigate]);
 
-  return <div>Connecting your Google Calendar...</div>;
+  return <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-600 text-sm">Connecting your Google Calendar...</div>;
 };
 
 export default OAuthCallback;
