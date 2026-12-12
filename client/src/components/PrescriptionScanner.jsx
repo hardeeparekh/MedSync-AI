@@ -73,7 +73,7 @@ export default function PrescriptionScanner() {
       });
       const data = await readJson(res);
       if (!res.ok || !data.success) {
-        setError(data.message || "Could not read the prescription.");
+        setError(data.message || `Could not read the prescription (HTTP ${res.status}).`);
         return;
       }
       setScan({ doctorName: data.doctorName || "", notes: data.notes || "", seconds: data.seconds, model: data.model });
