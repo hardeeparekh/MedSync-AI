@@ -12,18 +12,23 @@
  *   PRESCRIPTION_TIMEOUT_MS      default 240000
  *   PRESCRIPTION_MAX_IMAGE_SIDE  default 1600
  */
-import { createCanvas, loadImage } from "@napi-rs/canvas";
-import { pdf } from "pdf-to-img";
 
 // The "instruct" variant answers directly. The plain qwen3-vl:8b tag is the
 // "thinking" variant: it can spend minutes reasoning before it answers.
 const DEFAULT_OLLAMA_MODEL = "qwen3-vl:8b-instruct";
 const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 const MAX_PDF_PAGES = 3;
-// Longest side of the image sent to the model. Larger photos are shrunk:
-// more pixels make the model slower without reading more.
+// Longest side of the image sent to Ollama. Larger photos are shrunk:
+// more pixels make the local model slower without reading more.
 const DEFAULT_MAX_IMAGE_SIDE = 1600;
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
+
+const KIND_TO_MIME = {
+  pdf: "application/pdf",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+};
 
 const readEnv = (name, fallback = "") => (process.env[name] || "").trim() || fallback;
 
@@ -129,41 +134,49 @@ List every prescribed medicine. Copy exactly what is written, do not explain:
 Never invent a medicine or a value. If it is not a prescription, set is_prescription to false with an empty list.
 doctor_name: the printed doctor's name, or empty. notes: general advice, or empty.`;
 
-/** A photo -> JPEG, shrunk so its longest side is at most maxImageSide. */
-async function normalizeImage(buffer) {
+/** A photo -> JPEG, shrunk so its longest side is at most maxImageSide (for Ollama). */
+async function normalizeImage(buffer, canvasMod) {
+  const { createCanvas, loadImage } = canvasMod;
   let image;
   try {
     image = await loadImage(buffer);
   } catch {
     throw new ScannerError("The image could not be opened. Please upload a clear JPG or PNG photo.", 400);
   }
-  const { maxImageSide } = getScannerSettings();
-  const scale = Math.min(1, maxImageSide / Math.max(image.width, image.height));
-  const width = Math.max(1, Math.round(image.width * scale));
-  const height = Math.max(1, Math.round(image.height * scale));
-  const canvas = createCanvas(width, height);
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#ffffff"; // transparent PNGs get a white page
-  ctx.fillRect(0, 0, width, height);
-  ctx.drawImage(image, 0, 0, width, height);
-  return canvas.toBuffer("image/jpeg", 90);
+  try {
+    const { maxImageSide } = getScannerSettings();
+    const scale = Math.min(1, maxImageSide / Math.max(image.width, image.height));
+    const width = Math.max(1, Math.round(image.width * scale));
+    const height = Math.max(1, Math.round(image.height * scale));
+    const canvas = createCanvas(width, height);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; // transparent PNGs get a white page
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(image, 0, 0, width, height);
+    return canvas.toBuffer("image/jpeg", 90);
+  } catch {
+    throw new ScannerError("The image could not be processed. Please upload a clear JPG or PNG photo.", 400);
+  }
 }
 
-/** A PDF -> its first pages as images. Scanned PDFs work too: the pages are drawn, not read as text. */
-async function pdfToImages(buffer) {
+/** A PDF -> its first pages as JPEG images (for Ollama). */
+async function pdfToImages(buffer, canvasMod, pdfMod) {
   let document;
   try {
     // isEvalSupported: false - a PDF can never run code while it is drawn.
-    document = await pdf(buffer, { scale: 2, docInitParams: { isEvalSupported: false } });
+    document = await pdfMod.pdf(buffer, { scale: 2, docInitParams: { isEvalSupported: false } });
   } catch {
     throw new ScannerError("The PDF could not be opened. It may be damaged or password protected.", 400);
   }
   const images = [];
   try {
     for await (const page of document) {
-      images.push(await normalizeImage(page));
+      images.push(await normalizeImage(page, canvasMod));
       if (images.length >= MAX_PDF_PAGES) break;
     }
+  } catch (err) {
+    if (err instanceof ScannerError) throw err;
+    throw new ScannerError("The PDF pages could not be rendered. Please try uploading a photo instead.", 400);
   } finally {
     await document.destroy?.();
   }
@@ -171,11 +184,29 @@ async function pdfToImages(buffer) {
   return images;
 }
 
-/** Calls Gemini Vision API. Returns { extraction, model }. */
-async function askGemini(images) {
+/** Prepares JPEG page buffers only when Ollama needs to run. */
+async function prepareOllamaImages(buffer, kind) {
+  let canvasMod;
+  let pdfMod;
+  try {
+    canvasMod = await import("@napi-rs/canvas");
+    if (kind === "pdf") pdfMod = await import("pdf-to-img");
+  } catch (err) {
+    console.error("[Prescription] Image/PDF renderer failed to load:", err.message);
+    throw new ScannerError("Prescription image rendering is unavailable on this server.", 503);
+  }
+  return kind === "pdf" ? pdfToImages(buffer, canvasMod, pdfMod) : [await normalizeImage(buffer, canvasMod)];
+}
+
+/** Calls Gemini Vision API directly with the uploaded photo or PDF. Returns { extraction, model }. */
+async function askGemini(buffer, kind) {
   const apiKey = readGeminiKey();
   if (!apiKey) {
     throw new ScannerError("GEMINI_API_KEY is not configured for prescription scanning.", 503);
+  }
+  const mimeType = KIND_TO_MIME[kind];
+  if (!mimeType) {
+    throw new ScannerError("Unsupported prescription file format.", 400);
   }
   const { geminiModel, timeoutMs } = getScannerSettings();
   let response;
@@ -193,9 +224,7 @@ async function askGemini(images) {
             role: "user",
             parts: [
               { text: PROMPT },
-              ...images.map((img) => ({
-                inlineData: { mimeType: "image/jpeg", data: img.toString("base64") },
-              })),
+              { inlineData: { mimeType, data: buffer.toString("base64") } },
             ],
           },
         ],
@@ -242,7 +271,8 @@ async function askGemini(images) {
 }
 
 /** Calls the local Ollama model. Returns { extraction, model }. */
-async function askOllama(images) {
+async function askOllama(buffer, kind) {
+  const images = await prepareOllamaImages(buffer, kind);
   const { url, ollamaModel, timeoutMs } = getScannerSettings();
   let response;
   try {
@@ -290,41 +320,34 @@ async function askOllama(images) {
 }
 
 /**
- * Reads prepared prescription page images and returns `{ extraction, model }`.
+ * Reads an uploaded prescription and returns `{ extraction, model }`.
  * In "auto" mode, uses Gemini Vision when GEMINI_API_KEY is configured and
  * falls back to local Ollama if Gemini fails.
+ *
+ * @param {Buffer} buffer - the uploaded file
+ * @param {"pdf"|"jpeg"|"png"|"webp"} kind - from the upload check
+ * @returns {Promise<{extraction: object, model: string}>}
  */
-async function extractFromImages(images) {
+export async function scanPrescriptionWithMeta(buffer, kind) {
   const { provider, geminiConfigured } = getScannerSettings();
 
-  if (provider === "gemini") return askGemini(images);
-  if (provider === "ollama") return askOllama(images);
+  if (provider === "gemini") return askGemini(buffer, kind);
+  if (provider === "ollama") return askOllama(buffer, kind);
 
   if (geminiConfigured) {
     try {
-      return await askGemini(images);
+      return await askGemini(buffer, kind);
     } catch (geminiErr) {
-      // Only fall back to Ollama if it could help (don't swallow timeouts/clear errors unless Ollama is available).
       console.warn("[Prescription] Gemini scan failed, trying local Ollama fallback:", geminiErr.message);
       try {
-        return await askOllama(images);
+        return await askOllama(buffer, kind);
       } catch {
         throw geminiErr;
       }
     }
   }
 
-  return askOllama(images);
-}
-
-/**
- * @param {Buffer} buffer - the uploaded file
- * @param {"pdf"|"jpeg"|"png"|"webp"} kind - from the upload check
- * @returns {Promise<{extraction: object, model: string}>}
- */
-export async function scanPrescriptionWithMeta(buffer, kind) {
-  const images = kind === "pdf" ? await pdfToImages(buffer) : [await normalizeImage(buffer)];
-  return extractFromImages(images);
+  return askOllama(buffer, kind);
 }
 
 /**
