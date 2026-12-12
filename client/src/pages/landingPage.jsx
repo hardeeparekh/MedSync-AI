@@ -2,7 +2,7 @@ import { API_BASE_URL } from "../config.js";
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
-import { Pill, Heart, Clock, TrendingUp, Sparkles, ArrowRight, Shield, Zap } from 'lucide-react';
+import { Pill, Heart, Clock, TrendingUp, Sparkles, ArrowRight, Shield, Zap, Mail } from 'lucide-react';
 
 const EMPTY_FORM = {
   name: "", email: "", password: "",
@@ -453,20 +453,77 @@ export default function LandingPage() {
 
       {/* Contact Section */}
       <section id="contact" className="relative z-10 max-w-7xl mx-auto px-6 py-20 border-t border-slate-200">
-        <div className="max-w-2xl mx-auto text-center space-y-6">
-          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-slate-900">Get in Touch</h2>
-          <p className="text-slate-600">
-            Have questions, feedback, or need assistance? Reach out to our team.
-          </p>
-          <div className="inline-flex items-center space-x-3 bg-white border border-slate-200 shadow-sm px-6 py-3 rounded-full text-slate-700 hover:text-teal-700 hover:border-teal-200 transition-colors">
-            <span>support@medremind.ai</span>
+        <div className="relative overflow-hidden rounded-3xl border border-teal-100 bg-gradient-to-br from-teal-50 via-white to-sky-50 px-6 py-14 md:px-12 text-center shadow-sm">
+          <div className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-teal-200/30 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-sky-200/30 blur-3xl" />
+          <div className="relative max-w-2xl mx-auto space-y-6">
+            <span className="inline-flex items-center rounded-full bg-teal-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-teal-800">
+              Contact us
+            </span>
+            <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-slate-900">Get in Touch</h2>
+            <p className="text-slate-600 leading-relaxed">
+              Have questions, feedback, or need assistance? Reach out to our team and we will get back to you within one business day.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+              <a
+                href="mailto:support@medremind.ai"
+                className="inline-flex items-center gap-2 rounded-full bg-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 transition-colors"
+              >
+                <Mail className="w-4 h-4" />
+                support@medremind.ai
+              </a>
+              <a
+                href="#features"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 hover:border-teal-200 hover:text-teal-700 transition-colors"
+              >
+                Explore features
+                <ArrowRight className="w-4 h-4" />
+              </a>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-slate-200 py-8 text-center text-slate-500 text-sm bg-white">
-        <p>© 2026 MedRemind. All rights reserved.</p>
+      <footer className="relative z-10 border-t border-slate-200 bg-white">
+        <div className="max-w-7xl mx-auto px-6 py-12 grid gap-10 md:grid-cols-3">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <div className="w-9 h-9 rounded-xl bg-teal-700 flex items-center justify-center text-white">
+                <Pill className="w-5 h-5" />
+              </div>
+              <span className="text-lg font-semibold text-slate-900">MedRemind</span>
+            </div>
+            <p className="text-sm text-slate-600 leading-relaxed max-w-xs">
+              Smarter medication reminders, adherence tracking and AI health insights, in your language.
+            </p>
+          </div>
+          <div>
+            <h4 className="text-sm font-semibold text-slate-900 mb-3">Explore</h4>
+            <ul className="space-y-2 text-sm text-slate-600">
+              <li><a href="#features" className="hover:text-teal-700 transition-colors">Features</a></li>
+              <li><a href="#about" className="hover:text-teal-700 transition-colors">About</a></li>
+              <li><a href="#contact" className="hover:text-teal-700 transition-colors">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="text-sm font-semibold text-slate-900 mb-3">Support</h4>
+            <ul className="space-y-2 text-sm text-slate-600">
+              <li>
+                <a href="mailto:support@medremind.ai" className="inline-flex items-center gap-2 hover:text-teal-700 transition-colors">
+                  <Mail className="w-4 h-4" /> support@medremind.ai
+                </a>
+              </li>
+              <li className="inline-flex items-center gap-2"><Shield className="w-4 h-4 text-emerald-600" /> Encrypted &amp; private</li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-slate-100">
+          <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>© 2026 MedRemind. All rights reserved.</p>
+            <p>Not a substitute for professional medical advice.</p>
+          </div>
+        </div>
       </footer>
     </div>
   );
